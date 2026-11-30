@@ -11,4 +11,15 @@
   <a href="/admin/mail" class="{{ 'bad' if counts.mail_fail else 'ok' }}"><b>{{ counts.mail_ok }} <small>/ {{ counts.mail_fail }}</small></b><span>24시간 메일 성공 / 실패</span></a>
 </section>
 <p class="muted small">숫자를 누르면 해당 화면으로 가요. 가입 대기는 아직 인증 코드를 넣지 않은 사람이에요.</p>
+
+<section class="admin-samples" aria-labelledby="hSamples">
+  <h2 id="hSamples">샘플 독자</h2>
+  <p class="muted small">처음 온 사람도 커뮤니티가 어떻게 생겼는지 볼 수 있게 해독이 만든 독자들이에요. 이름 옆에 '샘플'이 붙고, 로그인 없이 보는 <a href="/look">둘러보기</a>에는 이 게시물만 나와요.</p>
+  <p><b>지금 계정 {{ samples.users }}개 · 게시물 {{ samples.posts }}개</b></p>
+  <div class="admin-sample-btns">
+    <form method="post" action="/admin/samples/seed"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="pill">{{ '빠진 것 채우기' if samples.users else '샘플 넣기' }}</button></form>
+    {% if samples.users %}<form method="post" action="/admin/samples/remove"><input type="hidden" name="csrf" value="{{ csrf }}"><label class="small"><input type="checkbox" name="sure" value="1" required> 정말 지울게요</label> <button class="pill danger">샘플 지우기</button></form>{% endif %}
+  </div>
+  <p class="muted small">넣기는 두 번 눌러도 겹치지 않아요. 지우기는 샘플 게시물에 다른 사람이 단 좋아요 · 댓글도 함께 지워요.</p>
+</section>
 {% endblock %}

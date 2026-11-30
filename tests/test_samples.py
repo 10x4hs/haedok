@@ -200,3 +200,42 @@ async def test_stories_json_respects_visibility(api, session_factory):
         sid = await _sample(session_factory)
         await _post(session_factory, sid, "샘플 글")
         assert (await guest.get(f"/stories/{sid}")).status_code == 200
+
+
+async def test_admin_seeds_and_removes_samples_from_the_dashboard(api, session_factory, monkeypatch):
+    """실제 서버에서는 DB 주소 없이 관리자 화면의 버튼으로 넣고 지운다(앱에 실린 사진 · 프로필 사진)."""
+    from app.services import showcase, showcase_data
+
+    monkeypatch.setattr(get_settings(), "admin_emails", "admin@example.com")
+    admin, someone = api(upstream), api(upstream)
+    async with done(admin, someone):
+        await signup(admin, "admin@example.com", "관리자")
+        await signup(someone, "harin@example.com", "하린")
+        html = (await admin.get("/admin")).text
+        assert "샘플 독자" in html and "지금 계정 0개" in html
+        token = await csrf_of(admin, "/admin")
+
+        r = await someone.post("/admin/samples/seed", data={"csrf": await csrf_of(someone, "/posts/new")})
+        assert r.status_code == 404  # 관리자만
+
+        r = await admin.post("/admin/samples/seed", data={"csrf": token})
+        assert r.status_code == 303 and "msg=" in r.headers["location"]
+        async with session_factory() as s:
+            assert await showcase.status(s) == (12, len(showcase_data.POSTS))
+        r = await admin.post("/admin/samples/seed", data={"csrf": token})  # 두 번 눌러도 그대로
+        async with session_factory() as s:
+            assert await showcase.status(s) == (12, len(showcase_data.POSTS))
+        assert "지금 계정 12개" in (await admin.get("/admin")).text
+
+        guest = api(upstream)
+        look = (await guest.get("/look")).text
+        assert look.count('class="ps-post"') == 12  # 한 쪽에 12개
+        photo = look.split('src="/media/p/', 1)[1].split('"', 1)[0]
+        assert (await guest.get("/media/p/" + photo)).status_code == 200
+
+        r = await admin.post("/admin/samples/remove", data={"csrf": token})
+        assert "err=" in r.headers["location"]  # '정말 지울게요' 체크 없이는 안 지운다
+        r = await admin.post("/admin/samples/remove", data={"csrf": token, "sure": "1"})
+        assert r.status_code == 303
+        async with session_factory() as s:
+            assert await showcase.status(s) == (0, 0)

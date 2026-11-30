@@ -1,4 +1,4 @@
-"""scripts/seed_showcase.py — 샘플 독자 심기: 샘플 계정만 만들고, 두 번 돌려도 그대로다."""
+"""app/services/showcase.py(+ scripts/seed_showcase.py) — 샘플 독자 심기 · 지우기: 샘플 계정만 만들고, 두 번 돌려도 그대로다."""
 
 import base64
 import datetime as dt
@@ -19,8 +19,8 @@ from app.models_posts import (
     ProfileBio,
     ReadingPost,
 )
-from app.services import sample
-from scripts import seed_showcase, showcase_data
+from app.services import sample, showcase, showcase_data
+from scripts import seed_showcase
 
 # 8×10 회색 JPEG(Pillow 로 한 번 만들어 둔 것) — 개발 환경에는 Pillow 가 없어서 바이트로 둔다
 TINY_JPEG = base64.b64decode(
@@ -73,6 +73,15 @@ def photo_dir(tmp_path):
     return d
 
 
+async def run(url, photo_dir, **kw):
+    engine = create_async_engine(url)
+    try:
+        async with async_sessionmaker(engine, expire_on_commit=False)() as s:
+            return await showcase.seed(s, photo_dir, **kw)
+    finally:
+        await engine.dispose()
+
+
 async def _count(factory, model, *where) -> int:
     async with factory() as s:
         return await s.scalar(select(func.count()).select_from(model).where(*where))
@@ -87,11 +96,11 @@ async def _counts(factory) -> dict[str, int]:
 
 async def test_seed_twice_is_idempotent_and_only_sample(db, photo_dir):
     url, factory = db
-    first = await seed_showcase.main(url, photo_dir, make_avatar=fake_avatar)
+    first = await run(url, photo_dir, make_avatar=fake_avatar)
     assert first.users_created == 12 and first.posts_created == len(showcase_data.POSTS)
     after_first = await _counts(factory)
 
-    second = await seed_showcase.main(url, photo_dir, make_avatar=fake_avatar)
+    second = await run(url, photo_dir, make_avatar=fake_avatar)
     assert second.users_created == 0 and second.users_existing == 12
     assert second.posts_created == 0 and second.posts_skipped == len(showcase_data.POSTS)
     assert second.likes == second.comments == second.photos == second.bios == 0
@@ -136,14 +145,14 @@ async def test_seed_twice_is_idempotent_and_only_sample(db, photo_dir):
 async def test_dry_run_writes_nothing(db, photo_dir):
     url, factory = db
     before = await _counts(factory)
-    plan = await seed_showcase.main(url, photo_dir, dry_run=True, make_avatar=fake_avatar)
+    plan = await run(url, photo_dir, dry_run=True, make_avatar=fake_avatar)
     assert plan.users_created == 12 and plan.posts_created == len(showcase_data.POSTS)
     assert await _counts(factory) == before
 
 
 def test_refuses_empty_database_url(photo_dir):
     with pytest.raises(SystemExit):
-        seed_showcase.cli(["", str(photo_dir), "--dry-run"])
+        seed_showcase.cli(["", "--dry-run"])
 
 
 def test_content_rules():
@@ -164,3 +173,44 @@ def test_avatar_is_small_square_jpeg():
     pytest.importorskip("PIL")
     data = seed_showcase.avatar_jpeg(showcase_data.READERS[0])
     assert data.startswith(b"\xff\xd8") and len(data) < 60_000
+
+
+def test_bundled_assets_cover_every_photo_and_reader():
+    """실제 서버는 앱에 실린 그림만 쓴다 — 게시물이 부르는 사진 43장 · 프로필 사진 12장이 다 있고 앱 상한 안."""
+    from app.services import post_photos
+
+    names = {showcase_data.photo_name(p.book, sc) for p in showcase_data.POSTS for sc in p.photos}
+    for name in names:
+        post_photos.check_upload((showcase.PHOTO_DIR / name).read_bytes())  # 깨졌거나 크면 PhotoError
+    for reader in showcase_data.READERS:
+        assert showcase.bundled_avatar(reader).startswith(b"\xff\xd8"), reader.slug
+
+
+async def test_remove_deletes_samples_and_their_traces_only(db, photo_dir):
+    url, factory = db
+    await run(url, photo_dir, make_avatar=fake_avatar)
+    async with factory() as s:
+        real = await s.scalar(select(User).where(User.email == "reader@example.com"))
+        target = await s.scalar(select(ReadingPost).where(ReadingPost.author_id != real.id))
+        s.add(PostLike(post_id=target.id, user_id=real.id))  # 진짜 사람이 샘플 글에 누른 좋아요
+        s.add(PostComment(post_id=target.id, user_id=real.id, body="좋아요"))
+        await s.commit()
+    engine = create_async_engine(url)
+    async with async_sessionmaker(engine, expire_on_commit=False)() as s:
+        assert await showcase.status(s) == (12, len(showcase_data.POSTS))
+        assert await showcase.remove(s) == (12, len(showcase_data.POSTS))
+        assert await showcase.status(s) == (0, 0)
+        assert await showcase.remove(s) == (0, 0)
+    await engine.dispose()
+    left = await _counts(factory)
+    assert left["User"] == 1 and left["ReadingPost"] == 1  # 진짜 독자와 그 글만
+    assert left["PostLike"] == left["PostComment"] == left["PostCommentLike"] == left["PostPhoto"] == 0
+    assert left["PostSave"] == left["ProfileBio"] == 0
+
+
+async def test_time_budget_stops_early_and_the_next_run_resumes(db, photo_dir):
+    url, factory = db
+    first = await run(url, photo_dir, make_avatar=fake_avatar, budget_s=1e-9)
+    assert first.stopped and first.posts_created == 0 and first.users_created == 12
+    second = await run(url, photo_dir, make_avatar=fake_avatar)
+    assert not second.stopped and second.posts_created == len(showcase_data.POSTS)

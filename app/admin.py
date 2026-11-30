@@ -1,4 +1,4 @@
-"""관리자 화면(/admin) — 현황 · 사용자 · 대결방 · 메일.
+"""관리자 화면(/admin) — 현황(+ 샘플 독자 넣기 · 지우기) · 사용자 · 대결방 · 메일.
 
 ADMIN_EMAILS에 적힌 이메일로 로그인한 사람만 연다. 그 밖의 모든 요청(비로그인·일반 사용자)은
 404로 답해 이 화면이 있다는 사실 자체를 드러내지 않는다. 역할 칼럼은 두지 않는다.
@@ -29,12 +29,14 @@ from app.models import (
     Team,
     User,
 )
+from app.services import showcase
 from app.web import _render, templates
 
 router = APIRouter(prefix="/admin", include_in_schema=False)
 
 NAV = [("/admin", "현황"), ("/admin/users", "사용자"), ("/admin/rooms", "대결방"), ("/admin/mail", "메일")]
 RECENT_MAIL = 100
+SAMPLE_BUDGET_S = 35  # 샘플 넣기 한 번에 쓰는 시간(Vercel 요청 제한 60초 안)
 PAGE = 50
 
 
@@ -115,7 +117,38 @@ async def dashboard(
         )
     ).one()
     counts |= {"mail_ok": mail[0] or 0, "mail_fail": mail[1] or 0}
-    return _page(request, user, "dashboard", counts=counts)
+    sample_users, sample_posts = await showcase.status(session)
+    return _page(
+        request, user, "dashboard", counts=counts, samples={"users": sample_users, "posts": sample_posts}
+    )
+
+
+# --- 샘플 독자(app/services/showcase.py) ---
+
+
+@router.post("/samples/{action}")
+async def samples(
+    action: str,
+    request: Request,
+    csrf: str = Form(""),
+    sure: str = Form(""),
+    session: AsyncSession = Depends(get_session),
+    user: User = Depends(require_admin),
+) -> RedirectResponse:
+    """'샘플 넣기'(두 번 눌러도 겹치지 않는다) · '샘플 지우기'(샘플 계정과 그 흔적 전부)."""
+    auth.check_csrf(request, csrf)
+    if action == "seed":
+        done = await showcase.seed(session, budget_s=SAMPLE_BUDGET_S)
+        msg = f"샘플 독자 {done.users_created}명 · 게시물 {done.posts_created}개를 새로 넣었어요"
+        if done.stopped:
+            msg += ". 시간이 모자라 일부만 넣었어요 — 한 번 더 눌러 주세요"
+        return _back("/admin", msg=msg)
+    if action == "remove":
+        if sure != "1":
+            return _back("/admin", err="지우려면 '정말 지울게요'를 체크해 주세요")
+        users, posts = await showcase.remove(session)
+        return _back("/admin", msg=f"샘플 계정 {users}개와 게시물 {posts}개를 지웠어요")
+    raise HTTPException(404)
 
 
 # --- 사용자 ---

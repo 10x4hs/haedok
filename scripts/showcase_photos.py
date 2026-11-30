@@ -2,7 +2,7 @@
 """샘플 독자 게시물용 '내가 찍은 사진' — readme_photos.py 와 같은 방법(표지 그림 + HTML 장면 → JPEG)을
 표지 · 장면마다 바꿔 끼울 수 있게 넓혔다. 사람 · 상표 없이 표지(app/static/covers/showcase)만 쓴다.
 
-    uv run -q --no-project --with playwright python scripts/showcase_photos.py <사진 폴더>
+    uv run -q --no-project --with playwright python scripts/showcase_photos.py app/data/showcase/photos
 
 - 무엇을 그릴지는 showcase_data.POSTS 가 정한다(게시물에 붙는 (표지, 장면) 짝만, 지금 43장).
 - 파일 이름 <표지>-<장면>.jpg, 4:5 장면은 1080×1350 · 1:1 장면은 1080×1080.
@@ -17,6 +17,7 @@ import asyncio
 import base64
 import hashlib
 import html
+import importlib.util
 import json
 import os
 import random
@@ -24,10 +25,13 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-try:
-    from scripts import showcase_data as data
-except ImportError:  # python scripts/showcase_photos.py — scripts/ 가 sys.path 첫 칸
-    import showcase_data as data
+# 내용은 app/services/showcase_data.py(의존성 없는 데이터) — 앱 패키지를 들이지 않고 파일로 읽는다
+_spec = importlib.util.spec_from_file_location(
+    "showcase_data", Path(__file__).resolve().parent.parent / "app" / "services" / "showcase_data.py"
+)
+data = importlib.util.module_from_spec(_spec)
+sys.modules["showcase_data"] = data
+_spec.loader.exec_module(data)
 
 COV = Path(__file__).resolve().parent.parent / "app" / "static" / "covers" / "showcase"
 CHROME = os.environ.get("CHROME") or None
