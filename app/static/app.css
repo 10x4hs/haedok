@@ -256,6 +256,10 @@ a:hover .bk,a:focus-visible .bk,.now:hover .bk,.pick:hover .bk{transform:rotateY
 .top-title{flex:1;min-width:0;margin:0;font:700 24px/1.2 var(--f-ui);letter-spacing:-.04em}
 .top-title small{display:block;font-size:14px;font-weight:500;color:var(--dim);letter-spacing:-.01em}
 .content{padding:4px 20px calc(var(--tab) + 40px + env(safe-area-inset-bottom))}
+/* 휴대폰: 떠 있는 아래 막대 뒤로 글이 비쳐 겹쳐 보이지 않게, 막대 높이만큼 바탕색으로 서서히 덮는다.
+   .phone(z-index:1)이 쌓임 맥락이라 막대(z 10)와 같은 맥락에 두어야 막대 아래로 깔린다 */
+.phone:has(>.tabbar)::after{content:"";position:fixed;z-index:9;left:0;right:0;bottom:0;height:calc(var(--tab) + 30px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 62%);pointer-events:none}
+@media (min-width:768px) and (min-height:520px){.phone:has(>.tabbar)::after{display:none}}
 .tabbar{position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(calc(100% - 32px),calc(var(--app) - 32px));height:var(--tab);display:grid;grid-template-columns:repeat(var(--tabs,5),1fr);padding:0 6px;border-radius:999px;
   background:color-mix(in srgb,var(--surface) 72%,transparent);border:1px solid var(--glass-line);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);box-shadow:var(--shadow)}
 .tabbar a{display:grid;place-items:center;align-content:center;gap:2px;font-size:11px;font-weight:500;color:var(--dim);transition:color .3s var(--ease)}

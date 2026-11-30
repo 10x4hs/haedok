@@ -2,7 +2,8 @@
 
 Instagram · X · Facebook · Threads 의 홈 피드를 우리 규칙으로 섞는다.
 
-- 동그라미 줄(Instagram): 나 → 친구(24시간 안에 올렸거나 지금 읽는 중이면 고리).
+- 동그라미 줄(Instagram): 나 → 친구(24시간 안에 올렸거나 지금 읽는 중이면 고리) → 친구가 적으면 샘플 계정.
+  누르면 그 사람의 최근 게시물을 전체 화면으로 넘겨 본다(story_slides, /stories/{id}).
 - 전체 탭(기본): 친구 게시물을 최신순으로 먼저, 친구 3개마다 '새로운 사람'(친구가 아닌 사람)의
   '가입한 모두' 공개 게시물 1개, 친구 글이 끝나면 새로운 사람 글만. 새로운 사람 글은 최신 묶음 안에서
   좋아요가 많은 것을 앞에 둔다(행동 추적 없음). 차단 관계 · 친구만 글 · 내 글은 그 갈래에 없다.
@@ -27,6 +28,7 @@ from app.core.config import get_settings
 from app.models import Book, LibraryEntry, PointsLog, Room, RoomMember, Shelf, User
 from app.models_posts import PostLike, ReadingPost
 from app.services import posts as psvc
+from app.services import sample
 
 ACT_EVERY = 4  # 게시물 4개마다 활동 소식 최대 1개
 ACT_LOOKBACK = dt.timedelta(days=14)  # 마지막 쪽에서 볼 활동 소식의 범위
@@ -627,6 +629,33 @@ class Story:
     href: str = ""
     newest: int = 0  # 가장 최근 게시물 id(이 브라우저가 '봤음'을 기억하는 데 쓴다)
     me: bool = False
+    sample: bool = False
+
+
+STORY_FILL = 8  # 친구 동그라미가 이보다 적으면 샘플 계정으로 채운다(처음 온 사람의 빈 줄 대신)
+STORY_SLIDES = 10  # 한 사람의 동그라미를 열면 보이는 최근 게시물 수
+STORY_DAYS = 7  # 이 기간 안의 게시물만 넘긴다(없으면 가장 최근 3개)
+STORY_CAP = 160  # 사진 위에 얹는 글은 이만큼만
+
+
+async def sample_newest(session: AsyncSession, skip: set[int], n: int) -> list[tuple[User, int, dt.datetime]]:
+    """공개 게시물이 있는 샘플 계정 n명 — (사람, 가장 최근 게시물 id, 그 시각), 최근 순."""
+    if n <= 0:
+        return []
+    rows = await session.execute(
+        select(User, func.max(ReadingPost.id), func.max(ReadingPost.created_at))
+        .join(ReadingPost, ReadingPost.author_id == User.id)
+        .where(
+            sample.cond(User.email),
+            User.id.not_in(skip or {0}),
+            ReadingPost.deleted_at.is_(None),
+            ReadingPost.visibility == "all",
+        )
+        .group_by(User.id)
+        .order_by(func.max(ReadingPost.created_at).desc())
+        .limit(n)
+    )
+    return [(u, pid, _aware(at)) for u, pid, at in rows.all()]
 
 
 async def stories(session: AsyncSession, viewer: User, limit: int = 20) -> list[Story]:
@@ -673,7 +702,65 @@ async def stories(session: AsyncSession, viewer: User, limit: int = 20) -> list[
         )
     epoch = dt.datetime.min.replace(tzinfo=dt.UTC)
     others.sort(key=lambda s: (s.ring, newest.get(s.user.id, (0, epoch))[1]), reverse=True)
-    return out + others[: limit - 1]
+    others = others[: limit - 1]
+    for u, pid, at in await sample_newest(
+        session, people | blocked | {viewer.id}, min(STORY_FILL - len(others), limit - 1 - len(others))
+    ):
+        others.append(Story(u, ring=at >= day_ago, href=f"/p/{pid}", newest=pid, sample=True))
+    return out + others
+
+
+def _story_text(caption: str | None) -> str:
+    """사진 위 한두 줄 — 스포일러(||…||)는 내용 대신 '스포일러'로, 길면 자른다."""
+    parts = [("‖스포일러‖" if veiled else part) for veiled, part in psvc.segments(caption or "")]
+    text = " ".join("".join(parts).split())
+    return text if len(text) <= STORY_CAP else text[: STORY_CAP - 1].rstrip() + "…"
+
+
+async def story_slides(session: AsyncSession, viewer_id: int | None, author_id: int) -> dict | None:
+    """한 사람의 동그라미를 열었을 때 넘겨 볼 게시물들(최신이 앞). 볼 수 없는 사람이면 None.
+
+    로그인하지 않은 사람(viewer_id=None, 둘러보기)은 샘플 계정의 공개 게시물만 본다."""
+    author = await session.get(User, author_id)
+    if author is None:
+        return None
+    if viewer_id is None:
+        if not author.is_sample:
+            return None
+        cond = and_(ReadingPost.deleted_at.is_(None), ReadingPost.visibility == "all")
+    else:
+        friends, blocked = await psvc.circle(session, viewer_id)
+        if author_id in blocked:
+            return None
+        cond = psvc._visible(viewer_id, friends, blocked)
+    base = select(ReadingPost).where(ReadingPost.author_id == author_id, cond)
+    newest_first = (ReadingPost.created_at.desc(), ReadingPost.id.desc())
+    since = clock() - dt.timedelta(days=STORY_DAYS)
+    recent = base.where(ReadingPost.created_at >= since).order_by(*newest_first).limit(STORY_SLIDES)
+    posts = list(await session.scalars(recent))
+    if not posts:
+        posts = list(await session.scalars(base.order_by(*newest_first).limit(3)))
+    if not posts:
+        return None
+    photos = await psvc.photos_of(session, [p.id for p in posts])
+    slides = []
+    for p in posts:
+        ph = photos.get(p.id) or []
+        slides.append(
+            {
+                "id": p.id,
+                "href": f"/p/{p.id}",
+                "img": ph[0].url if ph else p.cover_url,
+                "photo": bool(ph),
+                "title": p.book_title,
+                "author": p.book_author or "",
+                "status": psvc.STATUSES.get(p.status, ""),
+                "rating": p.rating or 0,
+                "text": _story_text(p.caption) or (p.quote or ""),
+                "when": psvc.when(p.created_at),
+            }
+        )
+    return {"user": {"id": author.id, "name": author.nickname, "sample": author.is_sample}, "slides": slides}
 
 
 async def people(session: AsyncSession, viewer_id: int, n: int = 5) -> list[tuple[User, list[str]]]:

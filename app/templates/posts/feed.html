@@ -15,7 +15,7 @@
   <div class="ps-home-main">
     {% if stories %}
     {% set me_story = stories[0] %}
-    <ul class="ps-stories" aria-label="동그라미 — 24시간 안에 올렸거나 지금 읽는 친구에게 고리가 있어요" data-stories>
+    <ul class="ps-stories" aria-label="동그라미 — 누르면 최근 게시물을 넘겨 봐요. 24시간 안에 올렸거나 지금 읽는 사람에게 고리가 있어요" data-stories>
       <li class="ps-story-me">
         <a class="ps-story" href="/posts/new" aria-label="내 기록 — 새 게시물 올리기">
           <span class="ps-story-c{{ ' ring' if me_story.ring else '' }}">{{ face(user, faces, 'story') }}</span>
@@ -27,7 +27,7 @@
       <li data-story="{{ s.user.id }}" data-newest="{{ s.newest }}"{% if s.ring %} data-ring{% endif %}>
         <a class="ps-story" href="{{ s.href }}" aria-label="{{ s.user.nickname }}{{ ' · 지금 읽는 중' if s.reading else '' }}{{ ' · 새 게시물' if s.ring and not s.reading else '' }}">
           <span class="ps-story-c{{ ' ring' if s.ring else '' }}">{{ face(s.user, faces, 'story') }}{% if s.reading %}<span class="ps-story-live">읽는 중</span>{% endif %}</span>
-          <span class="ps-story-n">{{ s.user.nickname }}</span>
+          <span class="ps-story-n">{{ s.user.nickname }}</span>{% if s.sample %}<span class="ps-story-sample">샘플</span>{% endif %}
         </a>
       </li>
       {% endfor %}
@@ -118,4 +118,5 @@
 {% if tab != 'all' %}{{ send_sheet(friends, csrf) }}{{ comments_sheet() }}{% endif %}
 <script src="/static/posts.js" defer></script>
 <script src="/static/posts-feed.js" defer></script>
+<script src="/static/posts-stories.js" defer></script>
 {% endblock %}

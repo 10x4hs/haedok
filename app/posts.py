@@ -1,5 +1,5 @@
 """읽은 책 게시물 화면 — /community(피드, 예전 /feed) · /posts/new · /p/{id} · /u/{id} · /profile ·
-/media/p/... · /admin/posts.
+/media/p/... · /stories/{id} · /look(로그인 없이 둘러보기) · /admin/posts.
 
 책 한 권 + 내 생각 + 사진 1~5장(없으면 책 표지)을 인스타그램처럼 올리고 본다.
 사진은 파일 저장소가 없어 DB에 JPEG 바이트로 둔다(프로필 사진과 같은 방식) — 브라우저가 1080px로 줄이고,
@@ -8,6 +8,7 @@ FEATURE_POSTS 가 꺼져 있으면 이 라우터의 모든 주소가 404이고, 
 """
 
 import asyncio
+import datetime as dt
 from urllib.parse import quote
 from urllib.parse import quote as quote_url
 
@@ -302,13 +303,18 @@ async def photo(
     post_id: int,
     idx: int,
     session: AsyncSession = Depends(get_session),
-    user: User = Depends(auth.require_user),
+    user: User | None = Depends(auth.current_user),
 ) -> Response:
     """게시물 사진 — 게시물을 볼 수 있는 사람에게만(아니면 404, 있는지도 알리지 않는다).
+    로그인하지 않은 사람은 샘플 계정의 공개 게시물 사진만(둘러보기 /look).
 
     주소에 내용 해시(?v=)가 붙어 있어 오래 캐시한다. 바뀌면 주소가 바뀐다.
     """
-    await _post(session, user, post_id)
+    if user is None:
+        if not await svc.is_showcase(session, post_id):
+            raise auth.LoginRequired
+    else:
+        await _post(session, user, post_id)
     data = await svc.photo_bytes(session, post_id, idx) if 0 <= idx < photo_rules.MAX_PHOTOS else None
     if data is None:
         raise HTTPException(404)
@@ -320,6 +326,52 @@ async def photo(
             "X-Content-Type-Options": "nosniff",
         },
     )
+
+
+# ---------------------------------------------------------------- 둘러보기(로그인 없이)
+
+
+@router.get("/look", response_class=HTMLResponse)
+async def look_page(
+    request: Request,
+    page: int = Query(0, ge=0, le=50),
+    session: AsyncSession = Depends(get_session),
+    user: User | None = Depends(auth.current_user),
+) -> HTMLResponse:
+    """가입하기 전에 커뮤니티를 미리 보는 곳 — 해독이 만든 샘플 계정의 공개 게시물만 읽기 전용으로.
+
+    진짜 사용자의 글은 '가입한 모두' 공개여도 여기 나오지 않는다. 좋아요 · 댓글 · 저장은 가입으로 이끈다."""
+    cards, more = await svc.showcase(session, page)
+    stories = [] if page else await feed_svc.sample_newest(session, set(), 12)
+    day_ago = svc.clock() - dt.timedelta(hours=24)
+    return _render(
+        request,
+        "posts/look.html",
+        user,
+        cards=cards,
+        page=page,
+        more=more,
+        stories=[(u, pid, at >= day_ago) for u, pid, at in stories],
+        noindex=True,
+    )
+
+
+# ---------------------------------------------------------------- 동그라미(스토리) 넘겨 보기
+
+
+@router.get("/stories/{user_id}")
+async def story_json(
+    user_id: int,
+    session: AsyncSession = Depends(get_session),
+    user: User | None = Depends(auth.current_user),
+) -> JSONResponse:
+    """동그라미를 누르면 전체 화면으로 넘겨 볼 최근 게시물(posts-stories.js).
+
+    로그인하지 않았으면 샘플 계정의 공개 게시물만(둘러보기). 볼 수 없으면 404."""
+    data = await feed_svc.story_slides(session, user.id if user else None, user_id)
+    if data is None:
+        raise HTTPException(404)
+    return JSONResponse(data, headers={"Cache-Control": "private, no-store"})
 
 
 # ---------------------------------------------------------------- 게시물

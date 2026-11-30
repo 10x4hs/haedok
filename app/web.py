@@ -734,6 +734,8 @@ async def discover(
         )
     library = await book_service.library_of(session, user.id)
     reading = [(e, b) for e, b in library if e.shelf == Shelf.READING]
+    # '이어 읽기' 큰 카드는 앱에서 바로 펼칠 수 있는 책(쪽이 있는 책)을 먼저 — 서점 책은 0쪽으로 보였다
+    reading.sort(key=lambda eb: not eb[1].total_chunks)
     marquee, picks = _famous_rows()
     return _render(
         request,
@@ -1189,7 +1191,10 @@ templates.env.globals["avatar_url"] = avatar_url
 
 
 async def _may_see_avatar(session: AsyncSession, viewer_id: int, user_id: int) -> bool:
-    """프로필 사진을 볼 수 있는 사이인가 — 같은 대결방이거나, 서로 수락한 친구."""
+    """프로필 사진을 볼 수 있는 사이인가 — 같은 대결방이거나, 서로 수락한 친구. 샘플 계정은 누구나."""
+    u = await session.get(User, user_id)
+    if u is not None and u.is_sample:
+        return True
     if await race_service.shares_room(session, viewer_id, user_id):
         return True
     if not get_settings().feature_chat:
@@ -1202,13 +1207,15 @@ async def _may_see_avatar(session: AsyncSession, viewer_id: int, user_id: int) -
 
 @router.get("/avatars/{user_id}")
 async def avatar(
-    user_id: int, session: AsyncSession = Depends(get_session), _: User = Depends(auth.require_user)
+    user_id: int, session: AsyncSession = Depends(get_session), _: User | None = Depends(auth.current_user)
 ):
     from fastapi.responses import Response
 
     u = await session.get(User, user_id)
-    if u is None or not u.avatar or not await _may_see_avatar(session, _.id, user_id):
-        raise HTTPException(404)  # 본인 · 같은 대결방 사람 · 맺은 친구의 사진만
+    if _ is None and not (u is not None and u.is_sample):
+        raise auth.LoginRequired  # 로그인하지 않았으면 샘플 계정 사진만(둘러보기)
+    if u is None or not u.avatar or (_ is not None and not await _may_see_avatar(session, _.id, user_id)):
+        raise HTTPException(404)  # 본인 · 같은 대결방 사람 · 맺은 친구 · 샘플 계정의 사진만
     return Response(
         u.avatar, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=31536000, immutable"}
     )
