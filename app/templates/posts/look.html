@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{# 둘러보기(/look) — 가입 전에 커뮤니티를 미리 본다. 해독이 만든 샘플 계정의 공개 게시물만, 읽기 전용.
+   좋아요 · 댓글 · 저장은 가입 화면으로 이끈다. 동그라미를 누르면 전체 화면으로 넘겨 본다(posts-stories.js). #}
+{% from "_public.html" import public_head, public_nav, public_footer %}
+{% from "posts/_parts.html" import face, sample_mark, post_media, like_line, post_meta, rich, heart, bubble_icon, share_icon, bookmark_icon %}
+{% block title %}둘러보기 — 偕讀 해독{% endblock %}
+{% block description %}해독 커뮤니티를 가입 전에 미리 봐요. 샘플 독자들이 읽은 책을 사진과 한 줄로 나눠요.{% endblock %}
+{% block body_class %}pub pub-look{% endblock %}
+{% block head_extra %}{{ public_head() }}<link rel="stylesheet" href="/static/posts.css">{% endblock %}
+{% block body %}
+{{ public_nav('look', signed_in=user) }}
+<main id="main" class="look">
+  <header class="look-head">
+    <h1>둘러보기</h1>
+    <p>해독이 만든 <b>샘플 독자</b>들의 기록이에요. 가입하면 친구와 이렇게 읽은 책을 나눠요.</p>
+    {% if not user %}
+    <div class="look-cta">
+      <a class="btn primary" href="/signup">무료로 시작하기</a>
+      <a class="btn ghost" href="/login?next=/community">로그인</a>
+    </div>
+    {% else %}
+    <div class="look-cta"><a class="btn primary" href="/community">내 커뮤니티로</a></div>
+    {% endif %}
+  </header>
+
+  {% if stories %}
+  <div class="ps">
+  <ul class="ps-stories look-stories" aria-label="샘플 독자 — 누르면 최근 게시물을 넘겨 봐요" data-stories>
+    {% for u, pid, ring in stories %}
+    <li data-story="{{ u.id }}" data-newest="{{ pid }}"{% if ring %} data-ring{% endif %}>
+      <a class="ps-story" href="#look-{{ pid }}" aria-label="{{ u.nickname }} · 샘플 계정{{ ' · 새 게시물' if ring else '' }}">
+        <span class="ps-story-c{{ ' ring' if ring else '' }}">{{ face(u, [], 'story') }}</span>
+        <span class="ps-story-n">{{ u.nickname }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  </div>
+  {% endif %}
+
+  {% if cards %}
+  <div class="ps look-feed">
+    {% for c in cards %}{% set p = c.post %}
+    <article class="ps-post" id="look-{{ p.id }}" aria-labelledby="lt{{ p.id }}">
+      <header class="ps-head">
+        <span class="ps-who-face">{{ face(c.author, [], 'sm', ring=c.recent) }}</span>
+        <div class="ps-who-t">
+          <span class="ps-who-l1"><b class="ps-who-n">{{ c.author.nickname }}</b>{{ sample_mark(c.author) }}</span>
+          <span class="ps-who-book" id="lt{{ p.id }}">{{ p.book_title }}{% if p.book_author %}<span> · {{ p.book_author }}</span>{% endif %}</span>
+        </div>
+      </header>
+      {{ post_media(c, eager=loop.first) }}
+      <div class="ps-body">
+        <div class="ps-actions">
+          <a class="ps-act" href="/signup" aria-label="좋아요 — 가입하면 누를 수 있어요">{{ heart(False) }}</a>
+          <a class="ps-act" href="/signup" aria-label="댓글 — 가입하면 남길 수 있어요">{{ bubble_icon() }}</a>
+          <a class="ps-act" href="/signup" aria-label="친구에게 보내기 — 가입하면 보낼 수 있어요">{{ share_icon() }}</a>
+          <a class="ps-act ps-save" href="/signup" aria-label="저장 — 가입하면 저장할 수 있어요">{{ bookmark_icon(False) }}</a>
+        </div>
+        {{ like_line(c) }}
+        {{ post_meta(c) }}
+        {% if p.caption %}<p class="ps-cap" data-clamp><b class="ps-cap-who">{{ c.author.nickname }}</b> {{ rich(p.caption) }}</p>
+        <button type="button" class="ps-more-btn" data-more hidden>더 보기</button>{% endif %}
+        {% if p.quote %}<blockquote class="ps-quote">{{ rich(p.quote) }}</blockquote>{% endif %}
+        {% if c.comments %}<a class="ps-all-cm" href="/signup">댓글 {{ c.comments }}개 — 가입하면 볼 수 있어요</a>{% endif %}
+        <time class="ps-when" datetime="{{ p.created_at.isoformat() if p.created_at else '' }}">{{ p.created_at|post_when }}</time>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% if more %}<a class="btn ghost wide look-more" href="/look?page={{ page + 1 }}">더 보기</a>
+  {% else %}<p class="muted look-end">샘플 게시물은 여기까지예요. 가입하면 친구의 진짜 기록이 이어져요.</p>{% endif %}
+  {% else %}
+  <p class="muted look-end">아직 보여 드릴 게시물이 없어요.</p>
+  {% endif %}
+</main>
+{% if not user %}
+<div class="look-bar" role="complementary" aria-label="가입 안내">
+  <span>같은 책을 각자의 속도로, 함께</span>
+  <a class="btn primary" href="/signup">시작하기</a>
+</div>
+{% endif %}
+{{ public_footer() }}
+<script src="/static/posts.js" defer></script>
+<script src="/static/posts-stories.js" defer></script>
+{% endblock %}

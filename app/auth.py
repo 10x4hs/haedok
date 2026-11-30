@@ -24,6 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.db.session import get_session
 from app.models import PasswordReset, Room, SignupVerification, Team, User
+from app.services import sample
 
 BCRYPT_COST = 12
 MIN_PASSWORD_CHARS = 8
@@ -67,6 +68,8 @@ class SignupForm:
             self.errors["nickname"] = "이름은 1~40자로 입력해 주세요"
         if "@" not in self.email or len(self.email) > 255 or self.email.startswith("@"):
             self.errors["email"] = "올바른 이메일을 입력해 주세요"
+        elif sample.is_sample_email(self.email):  # 샘플 계정 도메인 — 누구도 가입할 수 없다
+            self.errors["email"] = "이 주소로는 가입할 수 없어요"
         self.errors |= password_errors(self.password, self.password_confirm)
         return not self.errors
 

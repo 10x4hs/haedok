@@ -114,7 +114,9 @@ async def send_request(session: AsyncSession, me: User, other_id: int) -> str:
     """친구 신청. 상대가 먼저 보낸 신청이 있으면 그대로 수락한다. 결과 상태를 돌려준다."""
     if other_id == me.id:
         raise ChatError("나에게는 친구 신청을 할 수 없어요")
-    await _user(session, other_id)
+    other = await _user(session, other_id)
+    if other.is_sample:  # 해독이 만든 샘플 계정은 답할 사람이 없다
+        raise ChatError("샘플 계정에는 친구 신청을 할 수 없어요", 409)
     await ratelimit.check(session, f"friend:{me.id}", FRIEND_LIMIT, FRIEND_WINDOW, FRIEND_MSG)
     f = await relation(session, me.id, other_id)
     state = state_of(f, me.id)

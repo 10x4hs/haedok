@@ -1,13 +1,13 @@
 {# 댓글 목록 + 입력칸 — 게시물 화면(넓은 화면은 오른쪽 패널)과 휴대폰 피드의 댓글 시트가 같이 쓴다.
    인스타의 한 줄: 사진 · '닉네임 글' / 시간 · 좋아요 n개 · 답글 달기 · ⋯ / 오른쪽 작은 하트.
    답글은 한 단계만, '답글 n개 보기'로 접혀 있다. 필요한 값: p, comments, comment_total, faces, mine, csrf, reasons, max_comment #}
-{% from "posts/_parts.html" import face, rich, heart %}
+{% from "posts/_parts.html" import face, rich, heart, sample_mark %}
 {% macro cm_row(t, reply=False) -%}
 {% set cm = t.c %}
 <li class="ps-cm{{ ' ps-cm-reply' if reply else '' }}" id="c{{ cm.id }}">
   <a class="ps-cm-face" href="/u/{{ t.who.id }}" aria-label="{{ t.who.nickname }} 프로필" tabindex="-1">{{ face(t.who, faces, 'xs' if reply else 'sm') }}</a>
   <div class="ps-cm-b">
-    <p><a class="ps-cm-who" href="/u/{{ t.who.id }}">{{ t.who.nickname }}</a> {{ rich(cm.body) }}</p>
+    <p><a class="ps-cm-who" href="/u/{{ t.who.id }}">{{ t.who.nickname }}</a>{{ sample_mark(t.who) }} {{ rich(cm.body) }}</p>
     <div class="ps-cm-meta">
       <time datetime="{{ cm.created_at.isoformat() if cm.created_at else '' }}">{{ cm.created_at|post_when }}</time>
       <span data-cm-likes{% if not t.likes %} hidden{% endif %}>좋아요 <b>{{ t.likes }}</b>개</span>

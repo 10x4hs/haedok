@@ -85,6 +85,13 @@ class User(Base):
     session_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     created_at: Mapped[datetime] = _now()
 
+    @property
+    def is_sample(self) -> bool:
+        """해독이 만든 샘플 계정인가(app.services.sample) — 이름 옆 '샘플' 표시에 쓴다."""
+        from app.services.sample import is_sample_email
+
+        return is_sample_email(self.email)
+
 
 class OAuthAccount(Base):
     __tablename__ = "oauth_accounts"

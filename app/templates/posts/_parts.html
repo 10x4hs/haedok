@@ -20,8 +20,13 @@
 {# 프로필 사진: /avatars 가 열어 주는 사람(본인 · 같은 대결방 · 친구)만 사진, 나머지는 이름 첫 글자.
    ring: 24시간 안에 게시물을 올린 사람(인스타의 스토리 고리 자리 — 우리 장미색 한 가지) #}
 {% macro face(u, faces, cls='', ring=False) -%}
-{% set src = avatar_url(u) if u.id in faces else None -%}
+{% set src = avatar_url(u) if (u.id in faces or u.is_sample) else None -%}
 <span class="avatar {{ cls }}{{ ' ps-ringed' if ring else '' }}">{% if src %}<img src="{{ src }}" alt="">{% else %}{{ u.nickname[:1] }}{% endif %}</span>
+{%- endmacro %}
+
+{# 해독이 만든 샘플 계정(app.services.sample) — 이름 바로 옆의 작은 표시 #}
+{% macro sample_mark(u) -%}
+{% if u.is_sample %}<span class="ps-sample" title="해독이 만든 샘플 계정이에요">샘플</span>{% endif %}
 {%- endmacro %}
 
 {% macro stars(n, cls='') -%}
@@ -84,10 +89,10 @@
 <header class="ps-head">
   <a class="ps-who-face" href="/u/{{ c.author.id }}" aria-label="{{ c.author.nickname }} 프로필" tabindex="-1">{{ face(c.author, faces, 'sm', ring=c.recent) }}</a>
   <div class="ps-who-t">
-    <span class="ps-who-l1"><a class="ps-who-n" href="/u/{{ c.author.id }}">{{ c.author.nickname }}</a>{% if c.suggested %}<span class="sr">추천 게시물</span>{% endif %}</span>
+    <span class="ps-who-l1"><a class="ps-who-n" href="/u/{{ c.author.id }}">{{ c.author.nickname }}</a>{{ sample_mark(c.author) }}{% if c.suggested %}<span class="sr">추천 게시물</span>{% endif %}</span>
     <a class="ps-who-book" href="/p/{{ p.id }}" id="pt{{ p.id }}">{{ p.book_title }}{% if p.book_author %}<span> · {{ p.book_author }}</span>{% endif %}</a>
   </div>
-  {% if c.suggested and csrf and chat_enabled is defined and chat_enabled() %}
+  {% if c.suggested and csrf and not c.author.is_sample and chat_enabled is defined and chat_enabled() %}
     {% if c.rel == 'none' %}<form class="ps-follow" method="post" action="/friends/{{ c.author.id }}/request" data-follow><input type="hidden" name="csrf" value="{{ csrf }}"><button aria-label="{{ c.author.nickname }}님에게 친구 신청">친구 신청</button></form>
     {% elif c.rel == 'outgoing' %}<span class="ps-follow-done">신청함</span>{% endif %}
   {% endif %}

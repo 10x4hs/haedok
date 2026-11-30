@@ -1,5 +1,5 @@
 {% extends "app.html" %}
-{% from "posts/_parts.html" import grid_tile, face, gear_icon, plus_icon, grid_icon, feed_icon, bookmark_icon, send_sheet, comments_sheet %}
+{% from "posts/_parts.html" import grid_tile, face, sample_mark, gear_icon, plus_icon, grid_icon, feed_icon, bookmark_icon, send_sheet, comments_sheet %}
 {% from "_ui.html" import empty_state %}
 {% block title %}{{ prof.user.nickname }} — 偕讀 해독{% endblock %}
 {% block head_extra %}<link rel="stylesheet" href="/static/posts.css">{% endblock %}
@@ -17,7 +17,7 @@
     <span class="ps-ig-ava">{{ face(prof.user, faces, 'xl', ring=prof.recent) }}</span>
     {% endif %}
     <div class="ps-ig-side">
-      <h2 class="ps-ig-name" id="profName">{{ prof.user.nickname }}{% if prof.state == 'incoming' %} <span class="tag">나에게 친구 신청</span>{% endif %}</h2>
+      <h2 class="ps-ig-name" id="profName">{{ prof.user.nickname }}{{ sample_mark(prof.user) }}{% if prof.state == 'incoming' %} <span class="tag">나에게 친구 신청</span>{% endif %}</h2>
       <ul class="ps-ig-counts">
         <li><b data-count="posts">{{ prof.posts }}</b><span>게시물</span></li>
         <li>{% if me and chat_on %}<a href="/friends"><b data-count="friends">{{ prof.friends }}</b><span>친구</span></a>{% else %}<b data-count="friends">{{ prof.friends }}</b><span>친구</span>{% endif %}</li>
@@ -34,6 +34,8 @@
       <a class="btn ghost" href="/profile/edit">프로필 편집</a>
       <a class="btn ghost" href="/me">{{ gear_icon() }}<span>설정</span></a>
       <a class="btn ghost ps-ig-plus" href="/posts/new" aria-label="새 게시물 올리기">{{ plus_icon() }}</a>
+    {% elif prof.user.is_sample %}
+      <p class="ps-sample-note">해독이 커뮤니티를 보여 드리려고 만든 샘플 계정이에요. 친구 신청이나 메시지는 받지 않아요.</p>
     {% elif chat_on %}
       {% if prof.state == 'friends' %}
         <a class="btn ghost" href="/friends">친구 <span aria-hidden="true">✓</span></a>
@@ -72,8 +74,6 @@
   </ul>
   {% endif %}
 
-  {% include "ai/_next_row.html" %}
-
   {# 아이콘 탭: 게시물 격자 · 소식(내 프로필) · 저장됨(나만 보인다) #}
   <nav class="ps-ig-tabs ps-prof-tabs" aria-label="보기">
     <a href="{{ base }}" aria-current="{{ 'page' if tab == 'posts' else 'false' }}" aria-label="게시물">{{ grid_icon() }}<span>게시물</span></a>
@@ -105,6 +105,8 @@
   {% else %}
     {{ empty_state('book', '아직 보이는 게시물이 없어요', ('친구만 보게 올린 게시물은 친구가 되면 보여요.' if prof.state != 'friends' else '')) }}
   {% endif %}
+  {# 나를 위한 다음 책 — 게시물 격자를 먼저 보이고(인스타처럼) 그 아래에 둔다 #}
+  {% if tab == 'posts' %}{% include "ai/_next_row.html" %}{% endif %}
 </div>
 {% if tab == 'feed' %}{{ send_sheet(friends, csrf) }}{{ comments_sheet() }}{% endif %}
 <script src="/static/posts.js" defer></script>

@@ -1,4 +1,4 @@
-{# 공개 페이지(/, /guide, /docs, /developers) 공용 조각: 위쪽 메뉴 · 아래쪽 바닥글 · 화면 안에서 도는 짧은 영상 #}
+{# 공개 페이지(/, /look, /guide, /docs, /developers) 공용 조각: 위쪽 메뉴 · 아래쪽 바닥글 · 화면 안에서 도는 짧은 영상 #}
 {% from "_ui.html" import brand %}
 
 {# base.html의 head_extra 블록에 넣는다 — 공개 페이지에서만 읽는 스타일·스크립트 #}
@@ -14,7 +14,7 @@
   <div class="pn-in">
     <a class="pn-home" href="/" aria-label="해독 첫 화면"{% if current == 'home' %} aria-current="page"{% endif %}>{{ brand() }}</a>
     <nav class="pn-links" aria-label="안내">
-      {%- for href, key, label in [('/guide', 'guide', '사용법'), ('/docs', 'docs', 'Docs'), ('/developers', 'developers', 'Developer')] %}
+      {%- for href, key, label in [('/look', 'look', '둘러보기'), ('/guide', 'guide', '사용법'), ('/docs', 'docs', 'Docs'), ('/developers', 'developers', 'Developer')] %}
       <a class="pn-pill" href="{{ href }}"{% if current == key %} aria-current="page"{% endif %}>{{ label }}</a>
       {%- endfor %}
     </nav>
@@ -28,6 +28,7 @@
   <div class="pub-wrap pf-in">
     <a class="pf-home" href="/" aria-label="해독 첫 화면">{{ brand() }}</a>
     <nav class="pf-links" aria-label="바닥글">
+      <a href="/look">둘러보기</a>
       <a href="/guide">사용법</a>
       <a href="/docs">Docs</a>
       <a href="/developers">Developer</a>

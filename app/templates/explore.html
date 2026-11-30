@@ -19,8 +19,12 @@
     <span class="eyebrow mono">이어 읽기</span>
     <h2>{{ b.title }}</h2>
     <p class="muted">{{ b.author or '' }}</p>
+    {% if b.total_chunks %}
     <div class="now-meter"><span class="meter"><i style="width:{{ e.progress_pct }}%"></i></span><span class="mono">{{ e.current_chunk + 1 }} / {{ b.total_chunks }}쪽 · {{ e.progress_pct }}%</span></div>
     <span class="btn primary">계속 읽기</span>
+    {% else %}
+    <span class="btn primary">책 보기</span>
+    {% endif %}
   </div>
 </a>
 {% endif %}

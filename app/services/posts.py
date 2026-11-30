@@ -306,6 +306,46 @@ async def visible_post(session: AsyncSession, viewer_id: int, post_id: int) -> R
     return post
 
 
+async def is_showcase(session: AsyncSession, post_id: int) -> bool:
+    """로그인 없이 보여 줘도 되는 게시물인가 — 샘플 계정이 '가입한 모두'로 올린, 지워지지 않은 것만."""
+    from app.services import sample
+
+    return bool(
+        await session.scalar(
+            select(ReadingPost.id)
+            .join(User, User.id == ReadingPost.author_id)
+            .where(
+                ReadingPost.id == post_id,
+                ReadingPost.deleted_at.is_(None),
+                ReadingPost.visibility == "all",
+                sample.cond(User.email),
+            )
+        )
+    )
+
+
+SHOWCASE_PAGE = 12
+
+
+async def showcase(session: AsyncSession, page: int = 0) -> tuple[list["Card"], bool]:
+    """로그인하지 않은 둘러보기(/look)의 게시물 — 샘플 계정의 공개 게시물만, 최신순. (카드, 다음 쪽이 있나).
+
+    좋아요 · 저장 여부는 '아무도 아닌 사람(0)' 기준이라 모두 꺼져 있다.
+    샘플 게시물은 수십 개라 쪽 번호로 넘긴다."""
+    from app.services import sample
+
+    q = (
+        select(ReadingPost)
+        .join(User, User.id == ReadingPost.author_id)
+        .where(ReadingPost.deleted_at.is_(None), ReadingPost.visibility == "all", sample.cond(User.email))
+        .order_by(ReadingPost.created_at.desc(), ReadingPost.id.desc())
+        .offset(page * SHOWCASE_PAGE)
+        .limit(SHOWCASE_PAGE + 1)
+    )
+    posts = list(await session.scalars(q))
+    return await _cards(session, 0, posts[:SHOWCASE_PAGE]), len(posts) > SHOWCASE_PAGE
+
+
 async def face_ids(session: AsyncSession, viewer_id: int) -> set[int]:
     """프로필 사진을 볼 수 있는 사람들 — /avatars 규칙(본인 · 같은 대결방 · 맺은 친구)과 같다.
 
