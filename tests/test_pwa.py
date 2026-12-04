@@ -56,3 +56,15 @@ async def test_assetlinks_uses_configured_fingerprints(api, monkeypatch):
     assert target["package_name"] == settings.android_package
     assert target["sha256_cert_fingerprints"] == ["AA:BB", "CC:DD"]
     assert empty == []
+
+
+def test_bundled_apk_opens_the_current_site():
+    """실린 APK(TWA)가 여는 주소 — 서비스 주소가 바뀐 뒤에도 예전 주소를 여는 판이 다시 실리지 않게."""
+    import zipfile
+    from pathlib import Path
+
+    apk = Path(__file__).resolve().parent.parent / "app" / "static" / "haedok.apk"
+    with zipfile.ZipFile(apk) as z:
+        res = z.read("resources.arsc")
+    assert b"https://haedok.vercel.app/" in res
+    assert b"saipr-reading" not in res
