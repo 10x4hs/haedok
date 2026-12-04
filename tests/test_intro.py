@@ -192,3 +192,12 @@ async def test_public_pages_no_longer_promise_a_flat_15_seconds(api):
     rule = f"{pace.MIN_PAGE_MS // 1000}~{pace.MAX_PAGE_MS // 1000}초"
     for path in ("/", "/guide", "/developers"):
         assert rule in pages[path], path
+
+
+def test_vercelignore_does_not_drop_the_landing_video():
+    """.vercelignore 는 .gitignore 문법이다 — 앞에 / 가 없는 `demo` 는 app/static/demo(첫 화면 영상)까지 뺀다."""
+    from pathlib import Path
+
+    lines = [ln.strip() for ln in (Path(__file__).resolve().parent.parent / ".vercelignore").read_text().split("\n")]
+    assert "demo" not in lines and "demo/" not in lines and "static" not in lines
+    assert "/demo" in lines  # 저장소 맨 위의 영상 원본 폴더만 뺀다
