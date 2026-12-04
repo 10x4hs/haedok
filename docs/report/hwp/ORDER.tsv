@@ -3,7 +3,7 @@ seq	kind	file	note
 2	heading2	sections/002-h2-1-1.txt	1.1 프로젝트 동기
 3	text	sections/003-text.txt	책을 읽는 성인은 줄고 있지만, 읽은 책을 나누려는 흐름은 커지고 있다.
 4	heading2	sections/004-h2-1-2.txt	1.2 프로젝트 목적
-5	text	sections/005-text.txt	본 프로젝트의 목적은 "같은 책을 각자의 속도로, 그러나 함께" 읽는 경
+5	text	sections/005-text.txt	"본 프로젝트의 목적은 ""같은 책을 각자의 속도로, 그러나 함께"" 읽는 경"
 6	caption	sections/006-caption-tab1.txt	표 1. 목표와 비목표
 7	table	tables/007-tab1.tsv	표 1. 목표와 비목표 (8행 × 3열)
 8	text	sections/008-text.txt	목표는 통과/실패로 판정했다. 2026-10-29에 GOAL.md의 MV
@@ -41,7 +41,7 @@ seq	kind	file	note
 40	caption	sections/040-caption-fig2.txt	그림 2. 사용자 서비스 흐름도
 41	caption	sections/041-caption-tab4.txt	표 4. 기능 목록
 42	table	tables/042-tab4.tsv	표 4. 기능 목록 (6행 × 3열)
-43	text	sections/043-text.txt	MVP는 "두 명 이상이 같은 책의 방에서 서로의 검증된 진도와 반응을 
+43	text	sections/043-text.txt	"MVP는 ""두 명 이상이 같은 책의 방에서 서로의 검증된 진도와 반응을 "
 44	heading2	sections/044-h2-3-2.txt	3.2 서버 및 DB 환경
 45	text	sections/045-text.txt	서버는 Vercel의 Python 함수 하나다(그림 3). 요청이 올 때
 46	figure	figures/046-fig3.png	그림 3. 시스템 컨텍스트와 배포 구조 (1600×794px, 222KB, 원본 fig2-context-deploy.png)
@@ -86,15 +86,16 @@ seq	kind	file	note
 85	caption	sections/085-caption-tab7.txt	표 7. 핵심 지표(2026-12-04, main 기준)
 86	table	tables/086-tab7.tsv	표 7. 핵심 지표(2026-12-04, main 기준) (6행 × 2열)
 87	text	sections/087-text.txt	운영은 12월 4일 a4de56b까지 배포되었다. 공개 경로 12개가 모
-88	heading2	sections/088-h2-3-7.txt	3.7 프로젝트 진행 시 AI 활용
-89	text	sections/089-text.txt	결론: 해독의 코드 대부분은 PM의 지시 아래 AI 코딩 도구(Claud
-90	caption	sections/090-caption-tab8.txt	표 8. 개발에 쓴 관문과 근거
-91	table	tables/091-tab8.tsv	표 8. 개발에 쓴 관문과 근거 (6행 × 3열)
-92	text	sections/092-text.txt	이 관문들은 공개된 권고와 같은 방향이다. Claude Code 문서는 
-93	heading1	sections/093-h1-4.txt	Ⅳ. 결론 및 제언
-94	heading2	sections/094-h2-4-1.txt	4.1 결론
-95	text	sections/095-text.txt	해독은 공정한 진도와 스포일러 보호를 서버의 규칙으로 구현했고, 운영까지
-96	heading2	sections/096-h2-4-2.txt	4.2 제언
-97	text	sections/097-text.txt	첫째, 운영의 빈칸을 이번 주에 채운다. 샘플 독자를 넣고, 로그인한 세
-98	heading1	sections/098-h1-ref.txt	참고 자료
-99	text	sections/099-text.txt	• [D1] Ubl, M. (2020). Design Docs at Go
+88	text	sections/087b-text.txt	브랜치 관리 · 유지보수 · 확장성
+89	heading2	sections/088-h2-3-7.txt	3.7 프로젝트 진행 시 AI 활용
+90	text	sections/089-text.txt	결론: 해독의 코드 대부분은 PM의 지시 아래 AI 코딩 도구(Claud
+91	caption	sections/090-caption-tab8.txt	표 8. 개발에 쓴 관문과 근거
+92	table	tables/091-tab8.tsv	표 8. 개발에 쓴 관문과 근거 (6행 × 3열)
+93	text	sections/092-text.txt	이 관문들은 공개된 권고와 같은 방향이다. Claude Code 문서는 
+94	heading1	sections/093-h1-4.txt	Ⅳ. 결론 및 제언
+95	heading2	sections/094-h2-4-1.txt	4.1 결론
+96	text	sections/095-text.txt	해독은 공정한 진도와 스포일러 보호를 서버의 규칙으로 구현했고, 운영까지
+97	heading2	sections/096-h2-4-2.txt	4.2 제언
+98	text	sections/097-text.txt	첫째, 운영의 빈칸을 이번 주에 채운다. 샘플 독자를 넣고, 로그인한 세
+99	heading1	sections/098-h1-ref.txt	참고 자료
+100	text	sections/099-text.txt	• [D1] Ubl, M. (2020). Design Docs at Go
