@@ -2,8 +2,8 @@
 
 1. 검증받은 마지막 쪽(social.verified_of)을 구한다. 반응 · 방 채팅과 같은 규칙이다.
 2. 그 쪽까지의 본문 조각 벡터를 (없으면) 만든다 — 한 번에 vectors.CHUNK_BUDGET 조각까지.
-3. 질문을 임베딩해 이 책의 '읽은 쪽까지' 조각에서 가장 가까운 TOP_K 개를 고른다.
-   뒤쪽 조각은 SQL 에서 걸러지고, 프롬프트를 만들기 전에 한 번 더 걸러진다.
+3. 질문을 임베딩해 이 책의 '읽은 쪽까지' 조각에서 관련 있는 TOP_K 개를 고른다(retrieval.find —
+   벡터 + 낱말 겹침). 뒤쪽 조각은 SQL 에서 걸러지고, 프롬프트를 만들기 전에 한 번 더 걸러진다.
 4. 가까운 조각이 없으면 AI 를 부르지 않고 "아직 읽은 부분에는 그 내용이 없어요".
 5. 답에 붙은 쪽 표시 (12쪽) 는 보낸 쪽만 남긴다 — 모델이 지어낸 쪽 번호는 지운다.
 최근 5개 문답을 사람 · 책마다 남긴다(ai_questions).
@@ -27,7 +27,7 @@ from app.core import ratelimit
 from app.core.config import get_settings
 from app.models import Book, User
 from app.models_ai import AskLog
-from app.services import ai, social, vectors
+from app.services import ai, retrieval, social, vectors
 
 TOP_K = 6
 KEEP = 5  # 사람 · 책마다 남기는 문답 수
@@ -248,8 +248,8 @@ async def ask(session: AsyncSession, user: User, book: Book, question: str) -> A
     try:
         built = await vectors.ensure_chunks(session, book, verified)
         query = (await ai.embed([question]))[0]
-        pieces = await vectors.nearest_pieces(session, book.id, verified, query, TOP_K)
-        pieces = [p for p in pieces if p.chunk_index <= verified and p.score >= min_score()]
+        pieces = await retrieval.find(session, book.id, verified, question, query, TOP_K, min_score())
+        pieces = [p for p in pieces if p.chunk_index <= verified]  # 마지막 확인 — 뒤쪽 조각은 못 간다
         if not pieces:
             answer = Answer("not_found", NOT_FOUND, building=built.pending)
         else:

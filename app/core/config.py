@@ -158,6 +158,9 @@ class Settings(BaseSettings):
     ai_stream: bool = True
     # 책에게 물어보기 · 나를 위한 다음 책 · /admin/ai (FEATURE_AI_RAG). AI 가 꺼져 있어도 입구가 숨는다
     feature_ai_rag: bool = True
+    # 책에게 물어보기에서 벡터 검색에 낱말 겹침(글자 n-gram BM25)을 더해 고른다(AI_HYBRID_SEARCH).
+    # 끄면 벡터만 쓰는 예전 방식 그대로다(app/services/retrieval.py)
+    ai_hybrid_search: bool = True
     # AI 서점 도우미(/assistant) · 독서 요약(/me/recap) — AI 가 꺼져 있으면 이 값과 상관없이 숨는다
     feature_ai_shop: bool = True
     # 읽는 중의 AI — 문단에서 묻기 · AI 노트 · 지난 이야기 · 등장인물 · 생각해 볼 질문 (FEATURE_AI_READER)
