@@ -1,0 +1,50 @@
+erDiagram
+    direction LR
+    users ||--o{ library_entries : "서재 · 진도"
+    users ||--o{ reading_events : "읽기 기록"
+    users ||--o{ reactions : "문단 반응"
+    users ||--o{ points_log : "마일리지 원장"
+    books ||--o{ book_chunks : "쪽(청크)"
+    books ||--o{ library_entries : ""
+    books ||--o{ reading_events : ""
+    books ||--o{ reactions : ""
+    users {
+        int id PK
+        string email UK
+        string password_hash "BCrypt"
+        int session_version
+    }
+    books {
+        int id PK
+        string source "gutendex · wikisource · upload …"
+        bool has_fulltext "화이트리스트 소스만"
+        int total_chunks
+        int owner_id FK "올린 파일의 주인"
+    }
+    book_chunks {
+        int book_id FK
+        int chunk_index "공유 좌표"
+        text text
+    }
+    library_entries {
+        int user_id FK
+        int book_id FK
+        int verified_chunk "인정된 마지막 쪽"
+    }
+    reading_events {
+        int user_id FK
+        int chunk_index
+        bool verified
+        datetime occurred_at "서버 시각"
+    }
+    reactions {
+        int chunk_index
+        string anchor "문단"
+        text body
+    }
+    points_log {
+        int user_id FK
+        string source
+        string ref_id "UQ user·source·ref"
+        int amount
+    }

@@ -1,0 +1,22 @@
+flowchart TB
+    A(["휴대폰 · PC 브라우저<br/>(PWA · Android TWA)"]) --> B["랜딩 · 공개 페이지<br/>/guide · /docs · /developers · /look"]
+    B --> C["가입 → 6자리 메일 인증 → 로그인"]
+    C --> H["홈 · 탐색 · 서점<br/>이어 읽기 · 베스트셀러 · AI 추천"]
+    H --> R["리더<br/>쪽마다 읽기 시간 고리"]
+    H --> UP["파일 올리기<br/>DRM 없는 EPUB · PDF · TXT"]
+    UP --> R
+    R -->|"쪽의 시간을 채움"| V{"서버 판정<br/>펼친 시각 ~ '다 읽음' 시각<br/>≥ 그 쪽의 필요 시간?"}
+    V -->|인정| P["진도 · 잔디 · 마일리지 · 대결 순위 반영"]
+    V -->|미달| R
+    R --> X["문단 반응 · 한 줄"]
+    R --> Q["책에게 물어보기 · 읽는 중 AI"]
+    X --> G[("스포일러 가드<br/>내 인정 진도까지만 본문 공개")]
+    Q --> G
+    H --> RC["대결 · 같이 읽기 모집<br/>6자리 초대 코드 · 정원 8명"]
+    RC --> R
+    H --> CM["커뮤니티<br/>피드 · 게시물 · 메시지"]
+    CM --> G
+    classDef guard fill:#FFF4E5,stroke:#C77700,color:#4A2C00;
+    classDef judge fill:#E8F3EC,stroke:#2F7A4A,color:#123B22;
+    class G guard;
+    class V judge;
