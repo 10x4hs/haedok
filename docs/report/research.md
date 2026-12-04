@@ -196,3 +196,20 @@ v2의 그림은 16개다. 정보를 싣지 않는 그림은 뺐다.
 | 추적 파일 | 553개 | `git ls-tree -r origin/10x4hs/hardening` |
 | 운영 점검 | 공개 경로 12개 200, 첫 요청 4.7초, 보안 헤더 6종, `/look` 게시물 0개 | `curl`(GET만) |
 | Dependabot | 취약점 알림 꺼짐(404), 자동 보안 수정 꺼짐 | `gh api repos/10x4hs/haedok/vulnerability-alerts` |
+
+## 10. v3에서 다시 잰 숫자(`main` = `a4de56b`, 2026-12-04 17시 이후)
+
+| 항목 | 값 | 방법 |
+|---|---|---|
+| 병합 | #66 16:40:08 · #67 16:40:30 · #68 16:49:06 · #70 16:49:12 · #71 17:06:08(KST) | `git log origin/main --merges --format='%h %ci %s'` |
+| 테스트 | 734개 수집, 733 통과 · 1 건너뜀(Pillow 없음). #68 병합 시점(`45bb909`)은 732개 수집 | `git archive` 후 `pytest -q`, `pytest --co` |
+| RAG 평가 | 검색 15/17(88%), 유출 0/14 | `AI_PROVIDER=fake python scripts/eval_rag.py` |
+| 커밋 | 288개(병합 제외 182개 중 Claude 공동 작성 164개: Opus 5.5 105 · Fable 5.2 38 · Fable 5.1 17 · Opus 5 4) | `git rev-list`, `Co-Authored-By` |
+| 병합 PR | 60개 | `gh pr list --state merged` |
+| 규모 | HTTP 169(JSON 38 · 관리자 24) + WebSocket 1, 테이블 50, 마이그레이션 20, 서비스 31 | 앱을 불러 셈 |
+| 줄 수 | 앱 Python 19,495(최상위 6,774 + 하위 12,721), 테스트 13,964, HTML 4,912, JS 4,880(27개), CSS 3,818 · 추적 파일 560 | `wc -l`, `git ls-tree` |
+| 운영 영상 | `/static/demo/haedok-demo.mp4` 200 · 3,587,071바이트 · `video/mp4`, 포스터 200, 라벨 "31초로 먼저 보기" | `curl` |
+| 운영 APK | SHA-256이 `main`의 APK와 같음, 파일 안에 `haedok.vercel.app`만 있고 `saipr-reading` 없음, 서명 인증서 SHA-256 `7F:D4:…:06:48` = `assetlinks.json` | `curl` + Python `zipfile` + `openssl` |
+| `/look` | 게시물 0개 | `curl` |
+
+확인하지 못한 것: APK 1.0.1의 실기기 설치, 로그인 세션에서의 AI 답과 스트리밍, 실제 모델의 RAG 정확도, 사건 7에서 실제 배포가 끝난 시각(저장소에 없음).

@@ -1,0 +1,17 @@
+• [D1] Ubl, M. (2020). Design Docs at Google. https://www.industrialempathy.com/posts/design-docs-at-google/
+• [D7] Beyer, B. et al. (2016). Site Reliability Engineering, Ch. 15 Postmortem Culture. https://sre.google/sre-book/postmortem-culture/
+• [M2] 문화체육관광부. (2026). 2025 국민 독서실태 조사 결과. https://www.mcst.go.kr/kor/s_notice/press/pressView.jsp?pSeq=22278
+• [C1] The StoryGraph. Buddy Reads. https://roadmap.thestorygraph.com/changelog/buddy-reads-
+• [C2] Fable Reader Support. What are discussion rooms? https://help.fable.co/article/88-what-are-rooms
+• [B1] 인사이트. (2026-01-28). 예스24 참여형 도서 큐레이터 '애드온'. https://www.insight.co.kr/news/540368
+• [B2] Amazon Associates. Standard Commission Income Statement. https://affiliate-program.amazon.com/help/node/topic/GRXPHT8U84RAYDXZ
+• [P1] Vercel. Vercel Functions Limits. https://vercel.com/docs/functions/limitations
+• [P8] OpenAI. GPT-4o mini model. https://platform.openai.com/docs/models/gpt-4o-mini
+• [R1] Brysbaert, M. (2019). How many words do we read per minute? Journal of Memory and Language, 109, 104047. https://doi.org/10.1016/j.jml.2019.104047
+• [R3] Rayner, K. et al. (2016). So Much to Read, So Little Time. Psychological Science in the Public Interest, 17(1), 4–34. https://doi.org/10.1177/1529100615623267
+• [A1] Lewis, P. et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. https://arxiv.org/abs/2005.11401
+• [AI1] Anthropic. Best practices for Claude Code. https://www.anthropic.com/engineering/claude-code-best-practices
+• [AI2] Google Cloud. (2025). Announcing the 2025 DORA Report. https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report
+• [AI3] Stack Overflow. (2025). 2025 Developer Survey — AI. https://survey.stackoverflow.co/2025/ai
+• [AI6] METR. (2025). Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity. https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/
+• 전체판 보고서와 근거: 저장소 docs/report/report.md, docs/report/research.md

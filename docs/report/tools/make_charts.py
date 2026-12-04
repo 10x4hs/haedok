@@ -3,9 +3,8 @@
     uv run --no-project --with matplotlib python docs/report/tools/make_charts.py
 
 데이터 출처(2026-12-04에 직접 셈)
-- 주별 커밋: git log origin/main origin/10x4hs/hardening origin/10x4hs/rag-hybrid origin/10x4hs/ask-stream
-  --no-merges (작성일 기준, 월요일 시작 주). 합계 180개.
-- 테스트 수: 병합된 PR 본문의 "N passed"(같은 날이면 그날 마지막 값), 검토 중인 #66 · #67 · #68 은 따로 표시.
+- 주별 커밋: git log origin/main --no-merges (main = a4de56b, 작성일 기준, 월요일 시작 주). 합계 182개.
+- 테스트 수: 병합된 PR 본문의 "N passed"(같은 날이면 그날 마지막 값). 12-04 는 main(a4de56b)에서 직접 센 734.
 - 수익 · 비용 시나리오: 모두 가정이다. 값과 근거는 report.md 1.4.4 표에 있다.
 색: 데이터 시각화 기본 팔레트 1번(파랑 #257de0) · 2번(주황 #f47230), 글자는 #191919 / #666666.
 """
@@ -72,9 +71,10 @@ def commits_weekly() -> None:
     weeks = [dt.date(2026, 9, 7) + dt.timedelta(weeks=i) for i in range(13)]
     commits = {dt.date(2026, 9, 7): 12, dt.date(2026, 10, 26): 33, dt.date(2026, 11, 2): 20,
                dt.date(2026, 11, 9): 20, dt.date(2026, 11, 16): 88, dt.date(2026, 11, 23): 2,
-               dt.date(2026, 11, 30): 5}  # fmt: skip
+               dt.date(2026, 11, 30): 7}  # fmt: skip
     notes = {dt.date(2026, 9, 7): "PRD · Phase 0–1", dt.date(2026, 10, 26): "MVP 완료 기준 통과",
-             dt.date(2026, 11, 16): "v3 기능 · AI", dt.date(2026, 11, 30): "PR #66–#70 검토 중"}  # fmt: skip
+             dt.date(2026, 11, 16): "v3 기능 · AI",
+             dt.date(2026, 11, 30): "PR #66–#71 병합 · 배포"}  # fmt: skip
     fig, ax = plt.subplots(figsize=(7.4, 3.0), dpi=DPI)
     xs = range(len(weeks))
     ys = [commits.get(w, 0) for w in weeks]
@@ -94,7 +94,7 @@ def commits_weekly() -> None:
     ax.tick_params(length=0)
     ax.spines["bottom"].set_color(AXIS)
     ax.set_xlabel("주(월요일 시작, 2026년)", fontsize=8.5)
-    ax.set_title("주별 커밋 수 (병합 커밋 제외, 합계 180개)", loc="left", color=INK, fontsize=10.5, pad=10)
+    ax.set_title("주별 커밋 수 (병합 커밋 제외, 합계 182개)", loc="left", color=INK, fontsize=10.5, pad=10)
     fig.tight_layout()
     fig.savefig(OUT / "chart-commits-weekly.png")
     plt.close(fig)
@@ -105,33 +105,34 @@ def tests_over_time() -> None:
         ("2026-09-11", 31), ("2026-10-29", 90), ("2026-10-31", 93), ("2026-11-06", 133),
         ("2026-11-13", 181), ("2026-11-16", 283), ("2026-11-17", 322), ("2026-11-18", 547),
         ("2026-11-19", 663), ("2026-11-23", 670), ("2026-11-27", 678), ("2026-11-30", 695),
+        ("2026-12-04", 734),
     ]  # fmt: skip
     d = [dt.date.fromisoformat(a) for a, _ in merged]
     v = [b for _, b in merged]
     fig, ax = plt.subplots(figsize=(7.4, 3.0), dpi=DPI)
     ax.plot(d, v, color=BLUE, lw=2, solid_joinstyle="round", solid_capstyle="round", zorder=3)
     ax.scatter(d, v, s=26, color=BLUE, edgecolor="white", linewidth=1.5, zorder=4)
-    # 검토 중 PR(#66 → #67 · #68 은 #66 위에 쌓임): 점선과 속 빈 점
-    last = dt.date(2026, 12, 4)
-    ax.plot([d[-1], last], [v[-1], 701], color=BLUE, lw=1.4, ls=(0, (3, 2)), zorder=2)
-    for n, label, ly in [(701, "#66 · 701", 600), (713, "#67 · 713", 680), (720, "#68 · 720", 760)]:
-        ax.scatter([last], [n], s=26, facecolor="white", edgecolor=BLUE, linewidth=1.5, zorder=4)
-        ax.annotate(label, xy=(last, n), xytext=(last + dt.timedelta(days=3), ly), va="center", color=INK,
-                    fontsize=8, arrowprops={"arrowstyle": "-", "color": AXIS, "lw": 0.8})  # fmt: skip
+    ax.annotate("12/4 하루에 #66 701 → #67 713\n→ #68 732 → #70 · #71 734", xy=(d[-1], v[-1]),
+                xytext=(dt.date(2026, 11, 2), 790), color=INK2, fontsize=8,
+                arrowprops={"arrowstyle": "-", "color": AXIS, "lw": 1})  # fmt: skip
+    ax.text(d[-1] + dt.timedelta(days=1.5), v[-1], "734", va="center", color=INK, fontsize=8.5)
     ax.annotate("되돌리기(#45)로\n하루 동안 283 → 244", xy=(dt.date(2026, 11, 16), 283),
                 xytext=(dt.date(2026, 10, 24), 400), color=INK2, fontsize=8,
                 arrowprops={"arrowstyle": "-", "color": AXIS, "lw": 1})  # fmt: skip
     ax.annotate("MVP 기준 통과", xy=(dt.date(2026, 10, 29), 90), xytext=(dt.date(2026, 10, 8), 210),
                 color=INK2, fontsize=8, arrowprops={"arrowstyle": "-", "color": AXIS, "lw": 1})  # fmt: skip
-    ax.text(dt.date(2026, 12, 7), 830, "검토 중(속 빈 점)", ha="left", color=INK2, fontsize=8)
     ax.set_ylim(0, 880)
-    ax.set_xlim(dt.date(2026, 9, 5), dt.date(2026, 12, 22))
+    ax.set_xlim(dt.date(2026, 9, 5), dt.date(2026, 12, 14))
     ax.set_yticks([0, 200, 400, 600, 800])
     ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%-m/%-d"))
     ax.tick_params(length=0)
     ax.spines["bottom"].set_color(AXIS)
     ax.set_title(
-        "자동 테스트 수 (병합된 PR의 테스트 계획 기준)", loc="left", color=INK, fontsize=10.5, pad=10
+        "자동 테스트 수 (병합된 PR 기준, 12/4는 main에서 직접 셈)",
+        loc="left",
+        color=INK,
+        fontsize=10.5,
+        pad=10,
     )
     fig.tight_layout()
     fig.savefig(OUT / "chart-tests.png")

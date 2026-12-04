@@ -1,9 +1,9 @@
 flowchart TB
-    L1["① 화면 층 — Jinja2 템플릿 80개 · JS 25개 · CSS 17개<br/>app/templates · app/static"]
-    L2["② 라우트 층 — HTTP 168개 + WebSocket 1개<br/>로그인 · CSRF · 기능 스위치 확인 후 서비스 호출<br/>app/web.py · app/api/ · app/*.py"]
-    L3["③ 서비스 층 — 규칙이 있는 유일한 곳(모듈 30개)<br/>읽기 시간 판정 · 스포일러 가드 · 대결 · 마일리지 · 채팅 · AI<br/>app/services/"]
+    L1["① 화면 층 — Jinja2 템플릿 80개 · JS 27개 · CSS 17개<br/>app/templates · app/static"]
+    L2["② 라우트 층 — HTTP 169개 + WebSocket 1개<br/>로그인 · CSRF · 기능 스위치 확인 후 서비스 호출<br/>app/web.py · app/api/ · app/*.py"]
+    L3["③ 서비스 층 — 규칙이 있는 유일한 곳(모듈 31개)<br/>읽기 시간 판정 · 스포일러 가드 · 대결 · 마일리지 · 채팅 · AI<br/>app/services/"]
     L4[("④ DB 층 — SQLAlchemy 2 모델 · Alembic 20개<br/>운영 PostgreSQL · 테스트 SQLite")]
     L1 --> L2 --> L3 --> L4
-    T["테스트 701개<br/>서비스 함수를 직접 검증"] -.-> L3
+    T["테스트 734개<br/>서비스 함수를 직접 검증"] -.-> L3
     classDef layer fill:#EEF2F7,stroke:#4A5A70,color:#1B2430;
     class L1,L2,L3 layer;

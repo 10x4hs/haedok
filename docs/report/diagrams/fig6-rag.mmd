@@ -11,6 +11,4 @@ flowchart TB
     LLM --> CF["⑦ 문장 단위 검사 (#68)<br/>끝난 문장만 내보내고<br/>보내지 않은 쪽을 인용한 문장은 버림"]
     CF --> OUT(["답 + 근거 쪽<br/>스트리밍(SSE) 또는 한 번에"])
     classDef guard fill:#FFF4E5,stroke:#C77700,color:#4A2C00;
-    classDef pr fill:#FFFFFF,stroke:#8A97A8,color:#2B3645,stroke-dasharray: 5 4;
     class V1,V2,G,CF guard;
-    class S2 pr;

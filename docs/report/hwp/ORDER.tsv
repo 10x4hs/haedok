@@ -1,0 +1,100 @@
+seq	kind	file	note
+1	heading1	sections/001-h1-1.txt	Ⅰ. 프로젝트 실행 동기 및 목적
+2	heading2	sections/002-h2-1-1.txt	1.1 프로젝트 동기
+3	text	sections/003-text.txt	책을 읽는 성인은 줄고 있지만, 읽은 책을 나누려는 흐름은 커지고 있다.
+4	heading2	sections/004-h2-1-2.txt	1.2 프로젝트 목적
+5	text	sections/005-text.txt	본 프로젝트의 목적은 "같은 책을 각자의 속도로, 그러나 함께" 읽는 경
+6	caption	sections/006-caption-tab1.txt	표 1. 목표와 비목표
+7	table	tables/007-tab1.tsv	표 1. 목표와 비목표 (8행 × 3열)
+8	text	sections/008-text.txt	목표는 통과/실패로 판정했다. 2026-10-29에 GOAL.md의 MV
+9	heading2	sections/009-h2-1-3.txt	1.3 기존 시스템과의 차이점
+10	text	sections/010-text.txt	스포일러를 가리는 함께 읽기는 해독이 처음이 아니다. StoryGraph
+11	caption	sections/011-caption-tab2.txt	표 2. 비슷한 서비스와의 비교
+12	table	tables/012-tab2.tsv	표 2. 비슷한 서비스와의 비교 (4행 × 4열)
+13	text	sections/013-text.txt	표의 내용은 각 서비스의 공식 도움말과 보도에서 직접 확인한 것만 적었다
+14	heading2	sections/014-h2-1-4.txt	1.4 수익 모델
+15	text	sections/015-text.txt	결론: 독자에게는 돈을 받지 않는다. 책을 파는 쪽이 낸다. 주 수익은 
+16	figure	figures/016-fig1.png	그림 1. 수익 구조 — 누가 어디에 돈을 내는가 (1600×959px, 196KB, 원본 fig0-money-flow.png)
+17	caption	sections/017-caption-fig1.txt	그림 1. 수익 구조 — 누가 어디에 돈을 내는가
+18	text	sections/018-text.txt	거래 수수료는 기존 기능 위에 얹는다. 서점 데이터의 251개 항목은 이
+19	caption	sections/019-caption-tab3.txt	표 3. 시나리오별 결과(가정)
+20	table	tables/020-tab3.tsv	표 3. 시나리오별 결과(가정) (3행 × 5열)
+21	text	sections/021-text.txt	보수 시나리오에서는 사용자가 늘수록 손해가 커진다. 그래서 AI 비용 상
+22	heading1	sections/022-h1-2.txt	Ⅱ. 역할 분배
+23	text	sections/023-text.txt	팀은 두 명이다. 김예준(1405)이 PM으로 제품 전체를 맡았다. 기획
+24	heading2	sections/024-h2-2-1.txt	2.1 PM · 기획 · 디자인 – 김예준
+25	text	sections/025-text.txt	PM은 무엇을 만들고 무엇을 만들지 않을지를 정하고, 그 결정을 문서로 
+26	heading2	sections/026-h2-2-2.txt	2.2 프론트엔드 · 앱 – 김예준
+27	text	sections/027-text.txt	화면은 빌드 도구 없이 Jinja2 서버 렌더링과 바닐라 JavaScri
+28	heading2	sections/028-h2-2-3.txt	2.3 백엔드 – 한지석 · 김예준
+29	text	sections/029-text.txt	백엔드는 FastAPI 위에 화면 라우트와 JSON API를 두고, 규칙
+30	heading2	sections/030-h2-2-4.txt	2.4 AI · 데이터 – 한지석 · 김예준
+31	text	sections/031-text.txt	퍼블릭 도메인 고전 1,376권의 카탈로그와 본문을 쪽으로 나누는 규칙을
+32	heading2	sections/032-h2-2-5.txt	2.5 조사 · 브레인스토밍 – 한지석
+33	text	sections/033-text.txt	비슷한 서비스와 독서 실태 자료를 조사해 문제 정의를 뒷받침했다. 기능 
+34	heading2	sections/034-h2-2-6.txt	2.6 배포 · 운영 · QA – 김예준
+35	text	sections/035-text.txt	Vercel 서버리스 함수와 Neon PostgreSQL로 운영하며, m
+36	heading1	sections/036-h1-3.txt	Ⅲ. 프로젝트 설계 및 구현
+37	heading2	sections/037-h2-3-1.txt	3.1 기능명세
+38	text	sections/038-text.txt	해독의 기능은 한 흐름으로 이어진다(그림 2). 책을 고르고, 리더에서 
+39	figure	figures/039-fig2.png	그림 2. 사용자 서비스 흐름도 (1600×1778px, 291KB, 원본 fig1-service-flow.png)
+40	caption	sections/040-caption-fig2.txt	그림 2. 사용자 서비스 흐름도
+41	caption	sections/041-caption-tab4.txt	표 4. 기능 목록
+42	table	tables/042-tab4.tsv	표 4. 기능 목록 (6행 × 3열)
+43	text	sections/043-text.txt	MVP는 "두 명 이상이 같은 책의 방에서 서로의 검증된 진도와 반응을 
+44	heading2	sections/044-h2-3-2.txt	3.2 서버 및 DB 환경
+45	text	sections/045-text.txt	서버는 Vercel의 Python 함수 하나다(그림 3). 요청이 올 때
+46	figure	figures/046-fig3.png	그림 3. 시스템 컨텍스트와 배포 구조 (1600×794px, 222KB, 원본 fig2-context-deploy.png)
+47	caption	sections/047-caption-fig3.txt	그림 3. 시스템 컨텍스트와 배포 구조
+48	text	sections/048-text.txt	DB는 Neon PostgreSQL 하나이고, 벡터 검색도 같은 DB의 
+49	figure	figures/049-fig4.png	그림 4. 읽기 핵심 테이블 ER 다이어그램 (1600×2660px, 371KB, 원본 fig4a-er-reading.png)
+50	caption	sections/050-caption-fig4.txt	그림 4. 읽기 핵심 테이블 ER 다이어그램
+51	heading2	sections/051-h2-3-3.txt	3.3 소프트웨어 환경
+52	caption	sections/052-caption-tab5.txt	표 5. 소프트웨어 구성
+53	table	tables/053-tab5.tsv	표 5. 소프트웨어 구성 (5행 × 3열)
+54	text	sections/054-text.txt	양식의 '앱' 항목에 해당하는 부분은 네이티브 앱 대신 웹 앱(PWA)으
+55	heading2	sections/055-h2-3-4.txt	3.4 하드웨어 환경
+56	text	sections/056-text.txt	본 프로젝트는 전용 하드웨어가 없는 웹 서비스다. 실행 인프라는 Verc
+57	heading2	sections/057-h2-3-5.txt	3.5 전체 구조도
+58	text	sections/058-text.txt	요청은 언제나 네 층을 위에서 아래로 지나고, 규칙은 셋째 층(서비스)에
+59	figure	figures/059-fig5.png	그림 5. 네 층 구조 (1172×1136px, 110KB, 원본 fig3-architecture.png)
+60	caption	sections/060-caption-fig5.txt	그림 5. 네 층 구조
+61	text	sections/061-text.txt	읽기 인증에서 브라우저는 시간을 보내지 않는다(그림 6). 쪽을 펼칠 때
+62	figure	figures/062-fig6.png	그림 6. 읽기 인증 시퀀스 (1600×1692px, 343KB, 원본 fig5-verify-seq.png)
+63	caption	sections/063-caption-fig6.txt	그림 6. 읽기 인증 시퀀스
+64	text	sections/064-text.txt	필요 시간은 한글 글자 수 ÷ 분당 1,000자에 그 밖의 단어 수 ÷ 
+65	figure	figures/065-fig7.png	그림 7. 책에게 물어보기 — 하이브리드 검색과 문장 단위 검사 (1166×2456px, 168KB, 원본 fig6-rag.png)
+66	caption	sections/066-caption-fig7.txt	그림 7. 책에게 물어보기 — 하이브리드 검색과 문장 단위 검사
+67	caption	sections/067-caption-tab6.txt	표 6. 설계 결정과 고려한 대안
+68	table	tables/068-tab6.tsv	표 6. 설계 결정과 고려한 대안 (6행 × 3열)
+69	heading2	sections/069-h2-3-6.txt	3.6 프로젝트 구현 결과
+70	text	sections/070-text.txt	화면은 모두 스크립트가 만든 예시 계정으로 찍었다. 홈에는 오늘의 목표와
+71	figure	figures/071-fig8.png	그림 8. 홈 · 탐색 · 서점 (1600×1181px, 345KB, 원본 scr-home.jpg)
+72	caption	sections/072-caption-fig8.txt	그림 8. 홈 · 탐색 · 서점
+73	text	sections/073-text.txt	리더의 고리는 그 쪽의 필요 시간을 세고, 앞쪽의 반응은 개수만 알린다(
+74	figure	figures/074-fig9.png	그림 9. 리더 · 문단 반응 · 책에게 물어보기 (1408×975px, 340KB, 원본 scr-reader.jpg)
+75	caption	sections/075-caption-fig9.txt	그림 9. 리더 · 문단 반응 · 책에게 물어보기
+76	text	sections/076-text.txt	대결방은 6자리 초대 코드로 8명까지 들어오고, 순위는 인정 쪽 수로 매
+77	figure	figures/077-fig10.png	그림 10. 대결 목록 · 대결방 · 모집 게시판 (1600×1181px, 356KB, 원본 scr-race.jpg)
+78	caption	sections/078-caption-fig10.txt	그림 10. 대결 목록 · 대결방 · 모집 게시판
+79	text	sections/079-text.txt	게시물 사진은 브라우저가 다시 그리고 서버가 위치 · 기기 정보를 한 번
+80	figure	figures/080-fig11.png	그림 11. 피드 · 게시물 · 방 채팅 (1600×1181px, 305KB, 원본 scr-community.jpg)
+81	caption	sections/081-caption-fig11.txt	그림 11. 피드 · 게시물 · 방 채팅
+82	text	sections/082-text.txt	테스트가 병합의 관문이었다(그림 12). 테스트는 MVP 기준을 통과한 
+83	figure	figures/083-fig12.png	그림 12. 자동 테스트 수의 변화 (1600×649px, 99KB, 원본 chart-tests.png)
+84	caption	sections/084-caption-fig12.txt	그림 12. 자동 테스트 수의 변화
+85	caption	sections/085-caption-tab7.txt	표 7. 핵심 지표(2026-12-04, main 기준)
+86	table	tables/086-tab7.tsv	표 7. 핵심 지표(2026-12-04, main 기준) (6행 × 2열)
+87	text	sections/087-text.txt	운영은 12월 4일 a4de56b까지 배포되었다. 공개 경로 12개가 모
+88	heading2	sections/088-h2-3-7.txt	3.7 프로젝트 진행 시 AI 활용
+89	text	sections/089-text.txt	결론: 해독의 코드 대부분은 PM의 지시 아래 AI 코딩 도구(Claud
+90	caption	sections/090-caption-tab8.txt	표 8. 개발에 쓴 관문과 근거
+91	table	tables/091-tab8.tsv	표 8. 개발에 쓴 관문과 근거 (6행 × 3열)
+92	text	sections/092-text.txt	이 관문들은 공개된 권고와 같은 방향이다. Claude Code 문서는 
+93	heading1	sections/093-h1-4.txt	Ⅳ. 결론 및 제언
+94	heading2	sections/094-h2-4-1.txt	4.1 결론
+95	text	sections/095-text.txt	해독은 공정한 진도와 스포일러 보호를 서버의 규칙으로 구현했고, 운영까지
+96	heading2	sections/096-h2-4-2.txt	4.2 제언
+97	text	sections/097-text.txt	첫째, 운영의 빈칸을 이번 주에 채운다. 샘플 독자를 넣고, 로그인한 세
+98	heading1	sections/098-h1-ref.txt	참고 자료
+99	text	sections/099-text.txt	• [D1] Ubl, M. (2020). Design Docs at Go

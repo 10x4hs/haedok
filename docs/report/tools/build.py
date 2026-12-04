@@ -99,7 +99,7 @@ def parse(path: Path) -> tuple[dict[str, str], list[Block]]:
             while i < len(lines) and lines[i].strip().startswith(">"):
                 buf.append(lines[i].strip().lstrip(">").strip())
                 i += 1
-            text = " ".join(buf)
+            text = "\n".join(x for x in buf if x)
             blocks.append(Block("memo" if text.startswith("**작성 메모") else "quote", text))
             continue
         if re.match(r"^(- |\d+\. )", s):
@@ -135,7 +135,7 @@ def spans(text: str) -> list[tuple[str, str]]:
             out.append(("t", text[pos : m.start()]))
         tok = m.group(0)
         if tok.startswith("**"):
-            out.append(("b", tok[2:-2]))
+            out.append(("b", re.sub(r"`([^`]*)`", r"\1", tok[2:-2])))
         elif tok.startswith("`"):
             out.append(("c", tok[1:-1]))
         elif tok.startswith("["):
@@ -463,7 +463,10 @@ def build_docx(meta: dict[str, str], blocks: list[Block], out: Path, toc_pages: 
             shd.set(qn("w:val"), "clear")
             shd.set(qn("w:fill"), "FFF6C8" if b.kind == "memo" else "F2F4F7")
             insert_ordered(qp._p.get_or_add_pPr(), shd, PPR_AFTER_SHD)
-            add_runs(qp, b.text, size=10)
+            for n, qline in enumerate(b.text.split("\n")):
+                if n:
+                    qp.add_run().add_break()
+                add_runs(qp, qline, size=10)
             if b.kind == "memo":
                 for r in qp.runs:
                     r.font.highlight_color = WD_COLOR_INDEX.YELLOW
@@ -731,7 +734,7 @@ def build_html(meta: dict[str, str], blocks: list[Block], toc_pages: dict[str, i
                 f"<{b.kind}>" + "".join(f"<li>{inline_html(x)}</li>" for x in b.items) + f"</{b.kind}>"
             )
         elif b.kind == "quote":
-            parts.append(f"<blockquote><p>{inline_html(b.text)}</p></blockquote>")
+            parts.append(f"<blockquote><p>{inline_html(b.text).replace(chr(10), '<br>')}</p></blockquote>")
         elif b.kind == "memo":
             pass  # PDF 에서는 작성 메모를 뺀다
         elif b.kind == "code":
@@ -824,6 +827,56 @@ def find_pages(pdf: Path, blocks: list[Block]) -> dict[str, int]:
     return found
 
 
+def to_plain(text: str) -> str:
+    """인라인 마크다운을 걷어 낸 평문(굵게 · 코드 · 기울임 · 링크)."""
+    return re.sub(r"\s+", " ", plain(text)).strip()
+
+
+def plain_lines(meta: dict[str, str], blocks: list[Block]) -> list[str]:
+    """HWP 편집기에 붙여 넣을 평문 줄. 문단 사이는 빈 줄 하나, 표는 탭으로 나눈 행."""
+    out = [
+        f"{meta.get('year', '')} {meta.get('cohort', '')}".strip(),
+        "팀 프로젝트 보고서",
+        f"{meta.get('title', '')} — {meta.get('subtitle', '')}",
+        f"팀명 {meta.get('team', '')}",
+        f"명단 {meta.get('members', '')}",
+        f"담당교사 확인 {meta.get('teacher', '')}",
+        meta.get("school", ""),
+        "",
+    ]
+    i = 0
+    while i < len(blocks):
+        b = blocks[i]
+        if b.kind in ("h1", "h2", "h3", "h4", "p"):
+            out += [to_plain(b.text), ""]
+        elif b.kind == "quote":
+            out += [to_plain(x) for x in b.text.split("\n")] + [""]
+        elif b.kind in ("ul", "ol"):
+            out += [
+                ("• " if b.kind == "ul" else f"{k}. ") + to_plain(x) for k, x in enumerate(b.items, 1)
+            ] + [""]
+        elif b.kind == "img":
+            cap = to_plain(b.text)
+            if i + 1 < len(blocks) and blocks[i + 1].kind == "caption":
+                cap = to_plain(blocks[i + 1].text)
+                i += 1
+            out += [f"[{cap} — {b.src}]", ""]
+        elif b.kind == "caption":
+            out.append(to_plain(b.text))  # 표 캡션 — 바로 다음에 표가 온다
+        elif b.kind == "table":
+            out += ["\t".join(to_plain(c) for c in row) for row in b.rows] + [""]
+        i += 1
+    while out and not out[-1]:
+        out.pop()
+    return out
+
+
+def build_plain(meta: dict[str, str], blocks: list[Block], out: Path) -> None:
+    text = "\n".join(plain_lines(meta, blocks)) + "\n"
+    out.write_text(text, encoding="utf-8")
+    print("plain →", out, f"({len(text.encode('utf-8')):,}바이트)")
+
+
 def sync_mermaid() -> None:
     """report.md 안의 Mermaid 원본(<details>)을 diagrams/*.mmd 와 똑같이 맞춘다."""
     text = SRC.read_text(encoding="utf-8")
@@ -848,7 +901,7 @@ def sync_mermaid() -> None:
 
 
 def main() -> None:
-    what = sys.argv[1:] or ["docx", "pdf"]
+    what = sys.argv[1:] or ["docx", "pdf", "plain"]
     sync_mermaid()
     meta, blocks = parse(SRC)
     toc_pages: dict[str, int] = {}
@@ -868,6 +921,8 @@ def main() -> None:
         toc_pages = find_pages(pdf, blocks)
     if "docx" in what:
         build_docx(meta, blocks, HERE / "report.docx", toc_pages)
+    if "plain" in what:
+        build_plain(meta, blocks, HERE / "report-plain.txt")
 
 
 if __name__ == "__main__":

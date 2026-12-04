@@ -1,0 +1,6 @@
+구분	기술	고른 이유
+백엔드	Python 3.12 · FastAPI	한 언어로 서버 · 데이터 · AI를 다룬다
+DB 접근	SQLAlchemy 2 · Alembic	운영 Postgres와 테스트 SQLite를 같은 모델로
+화면 · 앱	Jinja2 · 바닐라 JS · PWA	빌드가 없고 설치 없이 들어온다
+AI	OpenAI 호환 API · pgvector	SDK 없이 공급자를 설정으로 바꾼다
+검증	pytest · ruff · GitHub Actions	테스트가 병합의 관문이다
