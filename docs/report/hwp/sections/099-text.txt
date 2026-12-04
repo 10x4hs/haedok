@@ -14,4 +14,7 @@
 • [AI2] Google Cloud. (2025). Announcing the 2025 DORA Report. https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report
 • [AI3] Stack Overflow. (2025). 2025 Developer Survey — AI. https://survey.stackoverflow.co/2025/ai
 • [AI6] METR. (2025). Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity. https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/
+• [G1] GitHub Docs. GitHub flow. https://docs.github.com/en/get-started/using-github/github-flow
+• [G2] DORA. Capabilities: Trunk-based development. https://dora.dev/capabilities/trunk-based-development/
+• [G3] Winters, T. et al. (2020). Software Engineering at Google, Ch. 16. https://abseil.io/resources/swe-book/html/ch16
 • 전체판 보고서와 근거: 저장소 docs/report/report.md, docs/report/research.md
