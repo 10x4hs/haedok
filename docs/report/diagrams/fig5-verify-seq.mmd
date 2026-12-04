@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor 독자
+    participant 리더 as 리더<br/>(reader.js)
+    participant API as API<br/>PUT …/progress
+    participant 서비스 as 서비스<br/>record_progress()
+    participant DB as DB
+    독자->>리더: N쪽을 펼침
+    리더->>API: {chunk_index: N, verified: false}
+    API->>서비스: 로그인 · CSRF 확인 뒤 전달
+    서비스->>DB: 펼친 시각을 서버 시계로 기록(reading_events)
+    서비스-->>리더: min_dwell_ms (그 쪽 글자 수로 3~60초)
+    Note over 리더: 고리가 그 시간을 셈<br/>(탭이 가려지면 보내지 않음)
+    독자->>리더: '다 읽음'
+    리더->>API: {chunk_index: N, verified: true} — 시간은 보내지 않음
+    API->>서비스: 전달
+    서비스->>DB: 마지막 펼친 시각 조회
+    alt 서버가 잰 시간 ≥ 필요 시간, 그리고 N = 인정된 쪽 + 1
+        서비스->>DB: verified_chunk = N (체류시간은 필요 시간의 10배까지만 기록)
+        서비스->>DB: 마일리지 +1 (unique 원장 — 두 번 적립 불가)
+        서비스-->>리더: 인정 · 같은 방 친구에게 '진도 바뀜' 소식
+    else 미달 또는 건너뛴 쪽
+        서비스-->>리더: 불인정 (진도 · 점수 · 마일리지 0)
+    end

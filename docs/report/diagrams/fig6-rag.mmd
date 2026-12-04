@@ -1,0 +1,14 @@
+flowchart TB
+    Q(["질문"]) --> V1["① 인정 쪽 구하기<br/>social.verified_of() — 반응 · 채팅과 같은 기준"]
+    V1 --> V2["② 읽은 쪽까지의 본문 조각만 후보로<br/>chunk_index ≤ 인정 쪽 (SQL 조건)"]
+    V2 --> S1["③-a 벡터 검색<br/>코사인 거리(pgvector)"]
+    V2 --> S2["③-b 낱말 검색 (#67)<br/>2·3글자 n-gram BM25<br/>idf도 읽은 조각에서만 계산"]
+    S1 --> RRF["④ 순위 합치기(RRF, k=60)<br/>상위 6조각"]
+    S2 --> RRF
+    RRF --> G{"⑤ 근거가 있는가?<br/>코사인 ≥ 하한 또는 겹침 ≥ 0.75"}
+    G -->|없음| NO["AI 호출 없이<br/>'아직 읽은 부분에는 그 내용이 없어요'"]
+    G -->|있음| LLM["⑥ LLM 호출<br/>요청당 시간 예산 40초 · 하루 40번"]
+    LLM --> CF["⑦ 문장 단위 검사 (#68)<br/>끝난 문장만 내보내고<br/>보내지 않은 쪽을 인용한 문장은 버림"]
+    CF --> OUT(["답 + 근거 쪽<br/>스트리밍(SSE) 또는 한 번에"])
+    classDef guard fill:#FFF4E5,stroke:#C77700,color:#4A2C00;
+    class V1,V2,G,CF guard;

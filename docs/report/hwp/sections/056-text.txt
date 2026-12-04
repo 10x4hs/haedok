@@ -1,0 +1,1 @@
+본 프로젝트는 전용 하드웨어가 없는 웹 서비스다. 실행 인프라는 Vercel Python Function(최대 60초)과 Neon PostgreSQL이다. CI는 GitHub Actions에서 pgvector Postgres 16 컨테이너로 마이그레이션을 검사한다. 대상 기기는 휴대폰 · 태블릿 · PC의 최신 브라우저와, TWA로 감싼 안드로이드 APK 1.0.1이다. 개발 장비는 (기입 필요)이다.

@@ -1,0 +1,28 @@
+flowchart LR
+    subgraph PAY["돈을 내는 쪽"]
+      direction TB
+      S["온라인 서점<br/>(제휴 프로그램)"]
+      PB["출판사<br/>(신간 홍보)"]
+      RW["리워드 제휴사"]
+    end
+    subgraph HD["해독 안의 자리"]
+      direction TB
+      A1["거래 수수료 자리<br/>책 상세 · 서점 화면 · AI 서점 도우미<br/>베스트셀러 · 친구 게시물의 책"]
+      A2["광고 자리 — 새로 만들 것<br/>탐색 · 추천 줄 · 피드 사이<br/>'광고' 표시 필수"]
+      A3["교환 수수료 자리 — 새로 만들 것<br/>마일리지 상점"]
+      NO["광고를 두지 않는 곳<br/>리더 · AI 답변 · 채팅"]
+    end
+    R(["독자<br/>무료로 사용"])
+    S -->|"결제액 × 수수료율"| A1
+    PB -->|"노출 · 기간 단가"| A2
+    RW -->|"교환 건당"| A3
+    A1 -->|"구매 링크"| R
+    A2 --> R
+    A3 --> R
+    NO --> R
+    classDef now fill:#EEF2F7,stroke:#4A5A70,color:#1B2430;
+    classDef new fill:#FFFFFF,stroke:#8A97A8,color:#2B3645,stroke-dasharray: 5 4;
+    classDef no fill:#FDECEC,stroke:#B03A2E,color:#5A1510;
+    class A1 now;
+    class A2,A3 new;
+    class NO no;

@@ -1,0 +1,44 @@
+erDiagram
+    direction LR
+    books ||--o{ rooms : "대결방"
+    rooms ||--o{ room_members : "참가자"
+    users ||--o{ room_members : ""
+    rooms ||--o| chat_threads : "방 채팅"
+    chat_threads ||--o{ chat_messages : ""
+    books ||--o{ chunk_vectors : "본문 조각 벡터"
+    users ||--o{ ai_questions : "물어본 기록"
+    users ||--o{ reading_posts : "게시물"
+    rooms {
+        int id PK
+        string invite_code UK "6자리"
+        datetime ends_at
+    }
+    room_members {
+        int room_id PK
+        int user_id PK
+    }
+    chat_threads {
+        int id PK
+        int room_id FK
+    }
+    chat_messages {
+        int thread_id FK
+        int page "보낸 사람의 인정 쪽 도장"
+        text body
+    }
+    chunk_vectors {
+        int book_id PK
+        int chunk_index PK
+        int part PK
+        vector vec "pgvector"
+    }
+    ai_questions {
+        int user_id FK
+        int book_id FK
+        string pages "근거로 보낸 쪽"
+    }
+    reading_posts {
+        int author_id FK
+        string visibility "전체 · 친구만"
+        text caption
+    }
