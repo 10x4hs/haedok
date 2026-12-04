@@ -10,8 +10,10 @@ AI_PROVIDER=fake 는 키 없이 결정적으로 답하는 가짜다 — 테스�
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import hashlib
 import math
+import time
 from dataclasses import dataclass
 
 import httpx
@@ -101,23 +103,53 @@ def cosine(a: list[float], b: list[float]) -> float:
     return sum(x * y for x, y in zip(a, b, strict=True))
 
 
+# 요청 하나가 AI 에 쓸 수 있는 시간의 끝(time.monotonic 기준). app.main 의 미들웨어가 요청마다 정한다.
+# 없으면(스크립트 · 테스트) 제한 없이 호출마다의 ai_timeout_seconds 만 쓴다.
+_deadline: contextvars.ContextVar[float | None] = contextvars.ContextVar("ai_deadline", default=None)
+MIN_CALL_S = 2.0  # 남은 시간이 이보다 짧으면 부르지 않는다(어차피 못 받는다)
+
+
+def start_budget(seconds: float | None = None) -> contextvars.Token:
+    """이 요청의 AI 시간 예산을 시작한다 — 임베딩 · 답변 · 재시도 대기를 모두 합쳐 seconds 안에.
+
+    서버리스 요청은 60초에 끊긴다(Vercel). 그 전에 우리가 먼저 멈춰 '잠시 뒤에 다시' 를 보여 준다."""
+    budget = get_settings().ai_request_budget_seconds if seconds is None else seconds
+    return _deadline.set(time.monotonic() + budget if budget > 0 else None)
+
+
+def end_budget(token: contextvars.Token) -> None:
+    _deadline.reset(token)
+
+
+def _remaining() -> float | None:
+    end = _deadline.get()
+    return None if end is None else end - time.monotonic()
+
+
 async def _post(base: str, key: str | None, path: str, body: dict, http: httpx.AsyncClient | None) -> dict:
     s = get_settings()
     headers = {"Authorization": f"Bearer {key}"} if key else {}
     url = base.rstrip("/") + path
     for attempt in range(s.ai_retries + 1):
+        left = _remaining()
+        if left is not None and left < MIN_CALL_S:
+            raise AIUnavailable("AI 에 쓸 시간이 다 됐어요")
+        timeout = s.ai_timeout_seconds if left is None else min(s.ai_timeout_seconds, left)
         try:
             if http is not None:
-                r = await http.post(url, json=body, headers=headers, timeout=s.ai_timeout_seconds)
+                r = await http.post(url, json=body, headers=headers, timeout=timeout)
             else:
-                async with httpx.AsyncClient(timeout=s.ai_timeout_seconds) as c:
+                async with httpx.AsyncClient(timeout=timeout) as c:
                     r = await c.post(url, json=body, headers=headers)
         except httpx.HTTPError as e:
             raise AIUnavailable("AI 서버에 닿지 못했어요") from e
         if r.status_code not in (429, 503) or attempt == s.ai_retries:
             break
         # 무료 요금제의 분당 한도 — 서버가 알려 준 만큼(없으면 조금씩 늘려) 기다렸다 다시 보낸다
-        await asyncio.sleep(_retry_after(r, attempt))
+        wait, left = _retry_after(r, attempt), _remaining()
+        if left is not None and wait + MIN_CALL_S > left:
+            break  # 기다렸다 다시 보낼 시간이 없다 — 지금 받은 429 · 503 으로 끝낸다
+        await asyncio.sleep(wait)
     if r.status_code >= 400:
         raise AIUnavailable(f"AI 서버가 {r.status_code} 를 돌려줬어요")
     try:

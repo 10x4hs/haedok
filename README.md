@@ -18,9 +18,9 @@
 
 <br>
 
-<a href="app/static/demo/haedok-demo.mp4"><img src="app/static/demo/haedok-demo-poster.jpg" alt="해독 40초 소개 영상 — 눌러서 보기" width="280"></a>
+<a href="app/static/demo/haedok-demo.mp4"><img src="app/static/demo/haedok-demo-poster.jpg" alt="해독 31초 소개 영상 — 눌러서 보기" width="280"></a>
 
-<sub>▶ 40초 영상 — 책 읽기, AI에게 묻기, 감상, 사진 기록, 메시지, 하루 목표까지 한 번에 봐요(소리 없음) (<a href="app/static/demo/haedok-demo.mp4">haedok-demo.mp4</a>)</sub>
+<sub>▶ 31초 영상 — 같은 책을 함께 읽는다는 것(소리 없음, 만드는 법은 <a href="demo/film/README.md">demo/film</a>) (<a href="app/static/demo/haedok-demo.mp4">haedok-demo.mp4</a>)</sub>
 
 </div>
 
@@ -206,6 +206,18 @@ Vercel 함수는 인스턴스마다 메모리가 따로라, 메모리 브로커(
 
 [`bestsellers.yml`](.github/workflows/bestsellers.yml)이 매일 06:10(KST)에 `scripts/build_bestsellers.py`로 Yes24 분야별(소설 · 인문 · 에세이) 베스트를 읽어 `app/data/bestsellers.json`을 고치고, 테스트를 통과하고 순위가 바뀐 날에만 커밋해요. main에 올라가면 Vercel이 다시 배포해요. 앱은 요청을 처리하는 동안 Yes24에 접속하지 않아요.
 
+### 샘플 독자 · 둘러보기 — 처음 온 사람에게 빈 화면 대신
+
+- **샘플 독자**는 해독이 직접 만든 계정이에요(이메일이 `@sample.haedok.app`, [`sample.py`](app/services/sample.py)). DB 열을 더하지 않았고, 이 도메인으로는 가입할 수 없고, 비밀번호가 없어 로그인도 안 돼요. 이름 옆에 **샘플** 표시가 붙고 친구 신청은 받지 않아요.
+- **둘러보기(`/look`)** 는 로그인 없이 보는 읽기 전용 커뮤니티예요. 샘플 독자의 공개 게시물만 나오고, 진짜 사용자의 글은 '가입한 모두' 공개여도 나오지 않아요. 검색엔진에는 싣지 않아요(noindex).
+- **동그라미 넘겨 보기**: 커뮤니티 위쪽 동그라미를 누르면 그 사람의 최근 게시물을 전체 화면으로 넘겨 봐요(`/stories/{id}`, [`posts-stories.js`](app/static/posts-stories.js)). 볼 수 있는 글의 규칙은 피드와 같아요. 친구가 적으면 샘플 독자로 줄을 채워요.
+- **넣고 지우기**: 관리자 화면(`/admin`)의 **샘플 넣기** · **샘플 지우기** 버튼이에요([`showcase.py`](app/services/showcase.py)). 독자 12명 · 게시물 52개 · 사진 43장(`app/data/showcase/`)이고, 두 번 눌러도 겹치지 않아요. 요청 시간 제한 안에서 끝내려고 35초가 지나면 멈추고, 다시 누르면 이어서 넣어요. 로컬에서는 `python scripts/seed_showcase.py "$DATABASE_URL"`.
+
+### AI — 시간 예산과 평가 세트
+
+- **시간 예산**: 요청 하나가 AI 호출(임베딩 · 답변 · 재시도 대기)에 쓰는 시간의 합은 `AI_REQUEST_BUDGET_SECONDS`(기본 40초) 안이에요. Vercel이 60초에 끊기 전에 먼저 멈추고 '잠시 뒤에 다시'를 보여 줘요([`ai.py`](app/services/ai.py)).
+- **평가 세트**: [`scripts/eval_rag.py`](scripts/eval_rag.py)가 평가용으로 쓴 여덟 쪽 이야기에 질문 17개를 던져 검색(답이 있는 쪽을 찾았나) · 답(기대한 낱말이 있나) · 스포일러(안 읽은 쪽이 새지 않았나)를 세요. 테스트는 가짜 공급자로 **스포일러 0건**을 지키고, 진짜 모델 점수는 `AI_PROVIDER=… AI_API_KEY=… python scripts/eval_rag.py`로 재요. 검색 방식이나 모델을 바꾸기 전후에 돌려 비교해요.
+
 ### 기능 스위치
 
 새 기능은 설정 하나로 끌 수 있어요. 끄면 입구가 숨고 주소는 404예요.
@@ -340,7 +352,7 @@ rm -f .env.production.local
 .venv/bin/pytest -q && .venv/bin/ruff check .
 ```
 
-지금 **547개** 테스트가 통과해요(2026-11-18, 약 110초). 외부 API는 `httpx.MockTransport` · respx로 흉내 내고 DB는 메모리 속 SQLite라 네트워크 없이 돌아요. 화면 HTML을 파싱해 CSP nonce · 인라인 핸들러를 확인하는 테스트와, `node`로 돌리는 JS 폴링 테스트(`tests/js/`)도 들어 있어요.
+지금 **701개** 테스트가 통과해요(2026-12-04, 약 150초). 외부 API는 `httpx.MockTransport` · respx로 흉내 내고 DB는 메모리 속 SQLite라 네트워크 없이 돌아요. 화면 HTML을 파싱해 CSP nonce · 인라인 핸들러를 확인하는 테스트와, `node`로 돌리는 JS 폴링 테스트(`tests/js/`)도 들어 있어요.
 
 ## 배포
 

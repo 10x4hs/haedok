@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>偕讀 해독 — 함께 (v2)</title>
+<!-- 해독 광고 영상 v2(세로 1080×1920, 약 31초) — window.render(t) 는 시간 t(초)만의 순수 함수.
+     128 BPM(한 박 0.46875초)에 모든 컷을 맞춘다. 음악: Kevin MacLeod "EDM Detection Mode"(CC BY 4.0), 4.7155초부터.
+     0~11.25초  검은 화면에 굵은 낱말이 박마다(Apple "Don't Blink"), 3·2·1 은 흰 화면으로 뒤집힌다
+     11.25초    음악이 터지는 박 — 분홍 화면에 '함께'
+     ~26.25초   앱 화면이 휙 들어오는 빠른 몽타주(큰 머리글 + 기울어진 화면, 숫자는 세어 올라간다)
+     ~끝        어둠 속에서 빛이 훑고 지나가며 偕讀(Pixel 의 마무리) -->
+<style>
+@font-face{font-family:"Pre";src:url(fonts/Pretendard.woff2);font-weight:100 900}
+@font-face{font-family:"Serif KR";src:url(fonts/NotoSerifKR.ttf);font-weight:200 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#000;font-family:"Pre",sans-serif;color:#fff}
+#cam{position:absolute;inset:0;transform-origin:50% 50%}
+#bg{position:absolute;inset:0;background:#000}
+#bleed{position:absolute;inset:0;display:none}
+#bleed img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;display:none}
+#bleed::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.05) 40%,rgba(0,0,0,.55))}
+#word{position:absolute;left:0;right:0;top:50%;text-align:center;font-weight:900;line-height:1;letter-spacing:-.045em;white-space:nowrap;display:none}
+#head{position:absolute;left:84px;right:60px;top:150px;font-weight:900;font-size:150px;line-height:1.02;letter-spacing:-.05em;white-space:nowrap;display:none;text-shadow:0 6px 40px rgba(0,0,0,.5)}
+#head small{display:block;margin-top:22px;font-weight:600;font-size:40px;letter-spacing:-.02em;color:rgba(255,255,255,.6)}
+#head b{color:#ffa6c6;font-weight:900}
+#scene3d{position:absolute;inset:0;perspective:2200px;display:none}
+#card{position:absolute;left:150px;top:520px;width:780px;height:1688px;border-radius:70px;overflow:hidden;background:#111;box-shadow:0 0 0 3px rgba(255,255,255,.14),0 80px 160px -20px rgba(255,120,170,.28),0 40px 90px rgba(0,0,0,.8);transform-origin:50% 35%}
+#card img{position:absolute;left:0;top:0;width:100%;display:none}
+#card::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.16),transparent 28%,transparent 70%,rgba(255,255,255,.05));pointer-events:none}
+#end{position:absolute;inset:0;display:none;text-align:center}
+#mark{position:absolute;left:0;right:0;top:640px;font-family:"Serif KR",serif;font-weight:800;font-size:330px;line-height:1;letter-spacing:.02em;color:#fff;-webkit-mask-image:linear-gradient(100deg,transparent 0%,#000 0%,#000 100%,transparent 100%);mask-size:100% 100%}
+#sweep{position:absolute;left:0;top:560px;width:1080px;height:520px;background:linear-gradient(100deg,transparent 35%,rgba(255,190,215,.9) 50%,transparent 65%);mix-blend-mode:screen;filter:blur(30px);opacity:0}
+#sub{position:absolute;left:0;right:0;top:1035px;font-weight:700;font-size:54px;letter-spacing:.6em;text-indent:.6em;opacity:0}
+#tag{position:absolute;left:0;right:0;top:1180px;font-weight:600;font-size:44px;letter-spacing:-.02em;color:rgba(255,255,255,.72);opacity:0}
+#url{position:absolute;left:0;right:0;top:1560px;font-weight:600;font-size:36px;letter-spacing:.04em;color:#ffa6c6;opacity:0}
+#flash{position:absolute;inset:0;z-index:40;background:#fff;opacity:0;pointer-events:none}
+#grain{position:absolute;inset:-256px;z-index:50;pointer-events:none;mix-blend-mode:overlay;opacity:.16}
+#vig{position:absolute;inset:0;z-index:45;pointer-events:none;background:radial-gradient(120% 85% at 50% 45%,transparent 55%,rgba(0,0,0,.55))}
+#fade{position:absolute;inset:0;z-index:60;background:#000;opacity:0;pointer-events:none}
+</style>
+<div id="stage">
+  <div id="cam">
+    <div id="bg"></div>
+    <div id="bleed"></div>
+    <div id="scene3d"><div id="card"></div></div>
+    <p id="head"></p>
+    <p id="word"></p>
+    <div id="end"><p id="mark">偕讀</p><div id="sweep"></div><p id="sub">해독</p><p id="tag">같은 책을, 각자의 속도로, 함께.</p><p id="url">haedok.vercel.app</p></div>
+  </div>
+  <div id="vig"></div>
+  <div id="flash"></div>
+  <canvas id="grain" width="1024" height="1024"></canvas>
+  <div id="fade"></div>
+</div>
+<script>
+const BEAT = 0.46875, AUDIO_START = 4.7155;       // 음악은 이 지점부터 깐다(encode.sh 가 같은 값을 쓴다)
+const J_DROP = 24, J_OUT = 56, J_END = 66;
+const DURATION = J_END * BEAT + 0.02;
+Object.assign(window, { DURATION, FPS: 30, AUDIO_START });
+const PINK = '#ff9ec4', $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const out3 = x => 1 - Math.pow(1 - clamp(x), 3);
+const out5 = x => 1 - Math.pow(1 - clamp(x), 5);
+const back = x => { x = clamp(x); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };   // 살짝 넘쳤다 돌아온다
+
+// ---- 그림: 미리 다 올려 두고 보이기만 바꾼다(찍는 순간 덜 그려진 장이 없게)
+const ASSETS = {
+  dreader: 'dark/reader.png', dreader2: 'dark/reader2.png', dfeed: 'dark/feed.png', dfeed2: 'dark/feed2.png', dexplore: 'dark/explore.png',
+  dstory: 'dark/story.png', dgoal: 'dark/goal.png', dhome: 'dark/home.png',
+  lreader: 'light/reader.png', lfeed: 'light/feed.png', lgoal: 'light/goal.png', lhome: 'light/home.png', lstory: 'light/story.png',
+  p1: 'photos/metamorphosis-lamp.jpg', p2: 'photos/buckwheat-train.jpg', p3: 'photos/demian-cafe.jpg', p4: 'photos/gatsby-beach.jpg',
+};
+const bleedImg = {}, cardImg = {};
+for (const [k, src] of Object.entries(ASSETS)) {
+  for (const [host, map] of [['bleed', bleedImg], ['card', cardImg]]) { const i = new Image(); i.src = src; $(host).append(i); map[k] = i; }
+}
+const show = (map, key) => { for (const k in map) map[k].style.display = k === key ? 'block' : 'none'; };
+
+// ---- 도입: [박, 낱말, {크기, 바탕}] — 다음 낱말이 나올 때까지 보인다. '' 는 빈 화면
+const S = 150, L = 250, XL = 400;
+const WORDS = [
+  [0, '잠깐', L], [1.5, '', 0],
+  [2, '책', XL], [3, '혼자', L], [4, '읽죠?', XL],
+  [6, '끝까지', L], [7, '읽은 적', L], [8, '있어요?', XL],
+  [9.5, '', 0, { bleed: 'dreader' }],
+  [10, '이건', L], [11, '친구랑', L], [12, '같이', XL, { color: PINK }], [13, '읽는', L], [14, '앱', XL],
+  [15.5, '', 0, { bleed: 'dfeed' }],
+  [16, '준비됐죠?', L, { bg: '#fff', color: '#000' }],
+  [18, '3', 1100, { bg: '#fff', color: '#000' }], [19, '2', 1100], [20, '1', 1100, { bg: '#fff', color: '#000' }],
+  [21, '지금', L], [22, '펼쳐요', XL], [23.5, '', 0],
+  [24, '함께', 470, { bg: PINK, color: '#16070d', slam: 1 }], [25, '읽어요', 330, { color: PINK }],
+  [54, '같은 책을', L], [55, '각자의 속도로', L, { color: PINK }],
+];
+// ---- 몽타주: [시작 박, 길이, 화면, 머리글(HTML), 작은 글, {옵션}]
+const SHOTS = [
+  [26, 2, 'dreader', '같은 책을', '동백꽃 · 김유정', { from: 1 }],
+  [28, 2, 'dreader2', '<b>같은 쪽</b>에서', '각자의 속도로 넘겨요', { from: -1 }],
+  [30, 2, 'dfeed', '읽은 책은', '커뮤니티', { from: 1 }],
+  [32, 2, 'dexplore', '<b>사진</b> 한 장', '모두의 책장', { from: -1 }],
+  [34, 2, 'dstory', '친구의', '동그라미를 누르면', { from: 1 }],
+  [36, 2, 'dstory', '<b>오늘</b> 읽은 쪽', '전체 화면으로', { from: 0, zoom: 1 }],
+  [38, 1, null, '밤 책상', null, { bleed: 'p1' }], [39, 1, null, '출근길', null, { bleed: 'p2' }],
+  [40, 1, null, '카페', null, { bleed: 'p3' }], [41, 1, null, '<b>어디서든</b>', null, { bleed: 'p4' }],
+  [42, 2, 'dgoal', '하루 5쪽', '하루 목표', { from: 1 }],
+  [44, 2, 'dgoal', '잔디 <b>{n}일</b>', '읽은 날이 쌓여요', { from: 0, zoom: 1, count: 49 }],
+  [46, 2, 'dhome', '고전 <b>{n}권</b>', '오늘은 뭘 읽을까요', { from: -1, count: 1376 }],
+  [48, 2, 'dhome', '전부 <b>무료</b>', '처음부터 끝까지', { from: 0, zoom: 1 }],
+  // 빨라진다 — 반 박마다 화면이 바뀌고 낱말이 박마다
+  [50, .5, 'lreader', '읽고', null, { fast: 1 }], [50.5, .5, 'dfeed2', '읽고', null, { fast: 1 }],
+  [51, .5, 'lfeed', '<b>남기고</b>', null, { fast: 1 }], [51.5, .5, 'dexplore', '<b>남기고</b>', null, { fast: 1 }],
+  [52, .5, 'lstory', '만나고', null, { fast: 1 }], [52.5, .5, 'dstory', '만나고', null, { fast: 1 }],
+  [53, .5, 'lgoal', '<b>쌓아요</b>', null, { fast: 1 }], [53.5, .5, 'dgoal', '<b>쌓아요</b>', null, { fast: 1 }],
+];
+const fit = (text, size) => Math.min(size, 980 / Math.max(1, [...text].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 1 : .58), 0)));
+
+// ---- 필름 알갱이(씨앗 고정)
+(() => {
+  const c = $('grain'), g = c.getContext('2d'), im = g.createImageData(1024, 1024);
+  let s = 20261201;
+  const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (let i = 0; i < im.data.length; i += 4) { const v = 128 + (rnd() - .5) * 150; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+  g.putImageData(im, 0, 0);
+  c.style.width = '1592px'; c.style.height = '2432px';
+})();
+
+window.render = t => {
+  const j = t / BEAT, frame = Math.round(t * 30);
+  const word = $('word'), head = $('head'), s3 = $('scene3d'), card = $('card'), bleed = $('bleed'), bg = $('bg'), end = $('end'), cam = $('cam');
+  for (const el of [word, head, s3, bleed, end]) el.style.display = 'none';
+  bg.style.background = '#000';
+  let flash = 0, camScale = 1, camX = 0, camY = 0;
+  const beatPhase = j - Math.floor(j);
+  const pulse = Math.exp(-beatPhase * 6);                                     // 박마다 한 번 툭
+
+  // ---------- 낱말(도입 · 터지는 박 · 마지막 두 박)
+  let w = null;
+  for (const it of WORDS) if (j >= it[0]) w = it; else break;
+  const inWords = (j < 26) || (j >= 54 && j < J_OUT);
+  if (inWords && w && !(j >= 26 && w[0] < 54)) {
+    const [j0, text, size, o = {}] = w, p = (t - j0 * BEAT);
+    if (o.bg) bg.style.background = o.bg;
+    if (o.bleed) { bleed.style.display = 'block'; show(bleedImg, o.bleed); bleed.style.transform = `scale(${1.25 - .1 * clamp(p / .25)})`; flash = Math.max(flash, .5 * (1 - clamp(p / .12))); }
+    if (text) {
+      word.style.display = 'block';
+      word.textContent = text;
+      const fs = fit(text, size), k = o.slam ? back(p / .22) : out5(p / .11);
+      word.style.fontSize = fs + 'px';
+      word.style.color = o.color || '#fff';
+      word.style.opacity = clamp(p / .04);
+      const sc = o.slam ? 2.6 - 1.6 * k : 1.22 - .22 * k;
+      word.style.transform = `translateY(-54%) scale(${sc + .012 * pulse})`;
+      if (o.slam) { const sh = Math.exp(-p * 7) * 26; camX = Math.sin(p * 90) * sh; camY = Math.cos(p * 70) * sh; flash = Math.max(flash, .9 * (1 - clamp(p / .16))); }
+      if (o.bg === '#fff') flash = Math.max(flash, .0);
+    }
+  }
+
+  // ---------- 몽타주
+  if (j >= 26 && j < 54) {
+    let sh = null;
+    for (const it of SHOTS) if (j >= it[0] && j < it[0] + it[1]) sh = it;
+    if (sh) {
+      const [j0, len, key, title, small, o = {}] = sh, p = t - j0 * BEAT, q = p / (len * BEAT);
+      let html = title;
+      if (o.count) { const n = Math.round(o.count * out3(p / (len * BEAT * .8))); html = title.replace('{n}', n.toLocaleString('en-US')); }
+      head.style.display = 'block';
+      head.innerHTML = html + (small ? `<small>${small}</small>` : '');
+      const hk = out5(p / .13);
+      head.style.fontSize = (o.bleed || o.fast ? 190 : 150) + 'px';
+      head.style.top = (o.bleed ? 1380 : o.fast ? 130 : 150) + 'px';
+      head.style.opacity = clamp(p / .05);
+      head.style.transform = `translateX(${(1 - hk) * (o.from === -1 ? 90 : -90)}px) scale(${1 + .012 * pulse})`;
+      if (o.bleed) {
+        bleed.style.display = 'block'; show(bleedImg, o.bleed);
+        bleed.style.transform = `scale(${1.22 - .12 * out3(q)})`;
+        flash = Math.max(flash, .55 * (1 - clamp(p / .1)));
+      }
+      if (key) {
+        s3.style.display = 'block'; show(cardImg, key);
+        const enter = o.fast ? 1 : out5(p / .2), dir = o.from || 0;
+        const tx = (1 - enter) * dir * 1350, blur = (1 - enter) * 26;
+        const ry = o.fast ? 0 : (dir || 1) * (-15 + 9 * q) * (o.zoom ? .35 : 1), rx = o.fast ? 0 : 7 - 4 * q;
+        const sc = o.fast ? 1.16 : (o.zoom ? 1.12 + .14 * out3(q) : .96 + .05 * q) + .012 * pulse;
+        const ty = o.zoom ? -130 * out3(q) : o.fast ? -40 : -30 * q;
+        card.style.transform = `translate(${tx}px,${ty}px) rotateY(${ry}deg) rotateX(${rx}deg) scale(${sc})`;
+        card.style.filter = blur > .5 ? `blur(${blur}px)` : 'none';
+        if (o.fast) flash = Math.max(flash, .4 * (1 - clamp(p / .07)));
+        else if (dir === 0) flash = Math.max(flash, .3 * (1 - clamp(p / .1)));
+      }
+      camScale = 1 + .006 * pulse;
+    }
+  }
+
+  // ---------- 끝: 빛이 훑고 지나가며 偕讀
+  if (j >= J_OUT) {
+    end.style.display = 'block';
+    const p = t - J_OUT * BEAT, sw = clamp(p / 1.15);
+    const edge = -20 + 140 * out3(sw);                                       // 빛의 위치(%)
+    $('mark').style.webkitMaskImage = `linear-gradient(100deg,#000 ${edge - 8}%,transparent ${edge + 6}%)`;
+    $('mark').style.transform = `scale(${1.08 - .08 * out3(p / 2.2)})`;
+    $('sweep').style.opacity = Math.sin(Math.PI * sw) * .9;
+    $('sweep').style.transform = `translateX(${(edge - 50) * 10.8}px)`;
+    $('sub').style.opacity = out3((t - (J_OUT + 3) * BEAT) / .5);
+    $('tag').style.opacity = out3((t - (J_OUT + 4) * BEAT) / .5);
+    $('url').style.opacity = out3((t - (J_OUT + 5) * BEAT) / .5);
+  }
+
+  cam.style.transform = `translate(${camX}px,${camY}px) scale(${camScale})`;
+  $('flash').style.opacity = flash;
+  $('grain').style.transform = `translate(${(frame * 97) % 256}px,${(frame * 57) % 256}px)`;
+  $('vig').style.opacity = (bg.style.background !== 'rgb(0, 0, 0)' && bg.style.background !== '#000') ? 0 : 1;
+  $('fade').style.opacity = Math.max(1 - clamp(t / .12), clamp((t - (DURATION - 1.1)) / 1.0));
+};
+window.ready = Promise.all([document.fonts.load('900 100px "Pre"', '잠깐함께읽어요123'), document.fonts.load('800 100px "Serif KR"', '偕讀'),
+  ...Array.from(document.images).map(i => i.decode().catch(() => {}))]).then(() => true);
+</script>
+</html>
