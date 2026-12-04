@@ -1,14 +1,16 @@
 // 책에게 물어보기 — 리더의 시트. 서버가 읽은 쪽까지만 보고 답한다. 글은 모두 textContent 로 넣는다.
+// 답은 끝난 문장부터 흘려 받는다(ask-stream.js). 흘려 받기를 못 쓰면 예전처럼 한 번에 받는다.
 (() => {
   const wrap = document.getElementById('askWrap');
   const btn = document.getElementById('askBtn');
   if (!wrap || !btn) return;
   const book = wrap.dataset.book, csrf = wrap.dataset.csrf;
   const url = `/api/v1/books/${book}/ask`;
+  const streamUrl = wrap.dataset.stream || '';  // 서버가 흘려 보내기를 켰을 때만 있다(ask-stream.js)
   const $ = id => document.getElementById(id);
   const list = $('askList'), form = $('askForm'), input = $('askQ'), send = $('askSend');
   const msg = $('askMsg'), clear = $('askClear'), empty = $('askEmpty');
-  let loaded = false, busy = false, lastFocus = null;
+  let loaded = false, busy = false, lastFocus = null, lastId = 0;  // lastId: 본 문답 가운데 가장 새 id
 
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -44,6 +46,7 @@
   }
 
   function render(items) {
+    items.forEach(it => { if (it.id > lastId) lastId = it.id; });
     list.replaceChildren();
     items.slice().reverse().forEach(it => list.append(question(it.question), answer(it)));
     sync();
@@ -104,26 +107,64 @@
     if (e.key === 'Escape') close();
   });
 
+  // 예전 길 — 답을 한 번에 받는다
+  async function viaJson(q) {
+    const r = await fetch(url, {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf, Accept: 'application/json' },
+      body: JSON.stringify({ question: q }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.detail || '');
+    return data;
+  }
+
+  // 흘려 받을 수 있으면 흘려 받고, 안 되면 예전 길로. 받다가 끊겼으면 저장된 답이 있는지 먼저 본다(두 번 묻지 않게)
+  async function askOnce(q, onText, reset) {
+    const S = window.haedokAskStream;
+    if (!streamUrl || !S || !S.supported()) return viaJson(q);
+    try {
+      return await S.ask(streamUrl, { csrf, question: q, onText });
+    } catch (err) {
+      if (err instanceof S.Broken) {
+        const saved = await S.recover(url, q, lastId);
+        if (saved) return saved;
+      }
+      reset();
+      return viaJson(q);
+    }
+  }
+
+  const nearBottom = () => list.scrollHeight - list.scrollTop - list.clientHeight < 48;
+
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const q = input.value.trim();
     if (!q || busy) return;
     busy = true; send.disabled = true; msg.textContent = '';
-    list.setAttribute('aria-busy', 'true');
+    list.setAttribute('aria-busy', 'true');  // 다 받을 때까지 화면 읽기 프로그램은 기다렸다 한 번 읽는다
     const qi = question(q), wait = el('li', 'ask-a wait');
-    wait.append(el('span', 'ask-label mono', 'AI 답변 · 틀릴 수 있어요'), el('p', '', '읽은 쪽에서 찾는 중…'));
+    const text = el('p', '', '읽은 쪽에서 찾는 중…');
+    wait.append(el('span', 'ask-label mono', 'AI 답변 · 틀릴 수 있어요'), text);
     list.append(qi, wait); sync();
     list.scrollTop = list.scrollHeight;
+    let streaming = false;
+    // 끝난 문장이 올 때마다 이어 쓴다 — 읽던 자리를 올려 보고 있으면 끌어내리지 않는다
+    const onText = t => {
+      const pinned = nearBottom();
+      if (!streaming) { streaming = true; wait.classList.remove('wait'); text.textContent = ''; }
+      text.append(t);
+      if (pinned) list.scrollTop = list.scrollHeight;
+    };
+    const reset = () => {
+      if (!streaming) return;
+      streaming = false; wait.classList.add('wait'); text.textContent = '읽은 쪽에서 찾는 중…';
+    };
     try {
-      const r = await fetch(url, {
-        method: 'POST', credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf, Accept: 'application/json' },
-        body: JSON.stringify({ question: q }),
-      });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(data.detail || '');
+      const data = await askOnce(q, onText, reset);
+      if (data.id > lastId) lastId = data.id;
       if (data.kind === 'ok' || data.kind === 'not_found') {
-        wait.replaceWith(answer(data));
+        wait.replaceWith(answer(data));  // 받은 글과 같은 답 + 근거 쪽
         input.value = '';
         // 최근 5개만 남는다 — 화면도 같게
         while (list.querySelectorAll('.ask-q').length > 5) { list.firstElementChild.remove(); list.firstElementChild.remove(); }
