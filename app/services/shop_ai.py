@@ -545,6 +545,18 @@ def book_of(source: str, external_id: str) -> dict | None:
     return None
 
 
+async def book_of_live(client, source: str, external_id: str) -> dict | None:
+    """book_of 와 같되, 서점 책이 이 서버의 캐시에 없으면 한 번 실시간으로 찾는다.
+
+    실시간 조회 캐시는 서버 인스턴스마다 따로라, 답을 만든 인스턴스와 '보내기'를 받은 인스턴스가
+    다르면 방금 추천받은 책이 '없는 책'(404)이 됐다."""
+    book = book_of(source, external_id)
+    if book is None and source == "store" and bookstore.valid_id(external_id):
+        if await bookstore.lookup(client, external_id):
+            book = book_of(source, external_id)
+    return book
+
+
 def share_text(book: dict) -> str:
     by = f" · {book['author']}" if book.get("author") else ""
     return f"AI 서점 도우미가 골라 준 책이에요 — 『{book['title']}』{by} {book['href']}"

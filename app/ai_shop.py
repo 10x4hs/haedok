@@ -143,6 +143,7 @@ async def assistant_send(
     friend_id: int = Form(0),
     source: str = Form(""),
     external_id: str = Form("", max_length=512),
+    client: httpx.AsyncClient = Depends(get_http_client),
     session: AsyncSession = Depends(get_session),
     user: User = Depends(auth.require_user),
 ) -> JSONResponse | RedirectResponse:
@@ -152,7 +153,7 @@ async def assistant_send(
     auth.check_csrf(request, csrf)
     if not get_settings().feature_chat:
         raise HTTPException(404)
-    book = shop_ai.book_of(source, external_id)
+    book = await shop_ai.book_of_live(client, source, external_id)
     if book is None:
         raise HTTPException(404)
     from app.services import chat as chat_service

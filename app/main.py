@@ -31,6 +31,7 @@ from app.db.session import get_session
 from app.mileage import router as mileage_router
 from app.nav import FeedDot
 from app.posts import router as posts_router
+from app.services import ai as ai_service
 
 USER_AGENT = "haedok/0.1 (+https://github.com/10x4hs/haedok)"  # Wikimedia는 UA 명시 요구
 VERSION = "0.1.0"
@@ -131,6 +132,7 @@ async def observe_request(request: Request, call_next):
     """요청 id(x-vercel-id 또는 uuid4)를 로그에 묶고, 응답에 x-request-id와 보안 헤더를 단다."""
     rid = request.headers.get("x-vercel-id") or uuid.uuid4().hex
     token = request_id_var.set(rid)
+    ai_budget = ai_service.start_budget()  # 이 요청이 AI 에 쓸 시간(app/services/ai.py)
     nonce = csp.new_nonce()
     request.state.csp_nonce = nonce
     nonce_token = csp.csp_nonce_var.set(nonce)
@@ -141,6 +143,7 @@ async def observe_request(request: Request, call_next):
         status = response.status_code
     finally:
         duration_ms = round((time.perf_counter() - started) * 1000, 1)
+        ai_service.end_budget(ai_budget)
         request_id_var.reset(token)
         csp.csp_nonce_var.reset(nonce_token)
         if request.url.path != "/health" and not request.url.path.startswith("/static/"):

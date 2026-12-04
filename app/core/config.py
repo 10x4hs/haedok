@@ -145,6 +145,9 @@ class Settings(BaseSettings):
     ai_embed_model: str = "text-embedding-3-small"
     ai_embed_dim: int = 256  # 저장하는 벡터 길이 — 모델이 지원하면 dimensions 로 줄여 받는다
     ai_timeout_seconds: float = 20.0
+    # 요청 하나가 AI 호출(임베딩 · 답변 · 재시도 대기)에 쓰는 시간의 합. 0 이면 제한 없음.
+    # Vercel 은 요청을 60초에 끊으니 그보다 넉넉히 짧게
+    ai_request_budget_seconds: float = 40.0
     ai_daily_requests: int = 40  # 한 사람이 하루에 부를 수 있는 AI 답변 수(비용 상한)
     ai_embed_batch: int = 64  # 임베딩 한 번에 보내는 문장 수(무료 요금제는 작게)
     ai_retries: int = 2  # 429·503 이면 기다렸다 다시 보내는 횟수

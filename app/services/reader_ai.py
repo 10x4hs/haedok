@@ -17,6 +17,7 @@ import re
 from dataclasses import dataclass, field
 
 from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -328,13 +329,26 @@ async def _cache(session: AsyncSession, user: User, book: Book, kind: str) -> AI
 
 async def _store(session: AsyncSession, row: AIBookCache | None, user: User, book: Book, kind: str,
                  verified: int, body: str) -> None:  # fmt: skip
+    """한 사람 · 한 책 · 한 종류에 한 줄. 두 요청이 동시에 처음 만들면(두 기기에서 같이 누름) 뒤에 온 쪽의
+    INSERT 가 기본 키에 걸린다 — 그때는 되돌리고 먼저 들어간 줄을 고친다(오류 화면 대신)."""
+    uid, bid = user.id, book.id  # 되돌린 뒤에도 쓸 값
+
+    def fill(r: AIBookCache) -> None:
+        r.verified_chunk, r.body, r.updated_at = verified, body, dt.datetime.now(dt.UTC)
+
     if row is None:
-        row = AIBookCache(user_id=user.id, book_id=book.id, kind=kind)
+        row = AIBookCache(user_id=uid, book_id=bid, kind=kind)
         session.add(row)
-    row.verified_chunk = verified
-    row.body = body
-    row.updated_at = dt.datetime.now(dt.UTC)
-    await session.commit()
+    fill(row)
+    try:
+        await session.commit()
+    except IntegrityError:
+        await session.rollback()
+        existing = await session.get(AIBookCache, (uid, bid, kind))
+        if existing is None:
+            raise
+        fill(existing)
+        await session.commit()
 
 
 async def _verified(session: AsyncSession, user: User, book: Book) -> int:
