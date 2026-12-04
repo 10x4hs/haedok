@@ -98,3 +98,101 @@
 | 고전 카탈로그 | 1,376권 | `app/data/catalog.json` 길이 |
 
 실사용자 수 · 설문 · 운영 지표는 저장소에 없고, 보고서에도 지어내지 않았다.
+
+---
+
+# v2 추가 조사 (2026-12-04)
+
+v1을 검토한 뒤 받은 요구(수익 모델, 더 많은 보고서 형식, AI 활용의 근거, 그림 재설계)에 맞춰 새로 연 자료다. 모두 직접 열어 본 것만 적었다. 도구: `agent-reach web read/search`, 중간에 한도(1시간)에 걸린 뒤로는 `curl`로 페이지를 받아 본문을 뽑았다.
+
+## 7. 새로 읽은 문서와 빌린 것
+
+### 7.1 엔지니어링 설계 문서 · RFC · 공개 회고 (11건)
+
+| # | 문서 | 빌린 것 |
+|---|---|---|
+| D10 ✅ | Kubernetes KEP 템플릿 — https://github.com/kubernetes/enhancements/blob/master/keps/NNNN-kep-template/README.md | Goals / Non-Goals, Risks and Mitigations, Test Plan, Graduation Criteria, Production Readiness Review, Drawbacks → 표 3(목표 · 비목표), 표 23(위험), 3.6.6(테스트) |
+| D11 ✅ | PEP 1 — https://peps.python.org/pep-0001/ | Rejected Ideas(기각한 생각과 이유를 남긴다), Security Implications, How to Teach This → 표 15의 '대체됨' 행, 3.7.5의 '설명할 수 있는 코드' |
+| ✅ | Go 제안서 템플릿 — https://github.com/golang/proposal/blob/master/design/TEMPLATE.md | Abstract → Background → Proposal → Rationale(대안과 트레이드오프) → Compatibility → Implementation → Open issues. '결론 먼저'와 '잃은 것' 열 |
+| ✅ | Chromium 디자인 문서 목록 — https://www.chromium.org/developers/design-documents/ | 다른 문서가 전제하는 '기초 개념 문서'를 먼저 둔다 → 보고서 앞의 '용어' 절(표 2) |
+| ✅ | GitLab Architecture Design Workflow — https://handbook.gitlab.com/handbook/engineering/architecture/workflow/ | 설계 문서를 MR로 관리, 상태(proposed · accepted · ongoing · implemented · rejected) → 표 15의 상태 열(채택 · 제안 · 대체됨 · 임시) |
+| D14 ✅ | GitLab 2017 DB 장애 회고 — https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/ | 원인을 "5 Whys"로 파고들기, 복구 개선 항목을 이슈로 → 3.6.9 |
+| D13 ✅ | Cloudflare 2019-07-02 장애 — https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/ | "큰 장애는 대개 여러 원인이 겹친다", 무슨 일 → 원인 → 이후 조치 순서 → 3.6.9 |
+| ✅ | GitHub 2018-10-21 사후 분석 — https://github.blog/news-insights/company-news/oct21-post-incident-analysis/ | 분 단위 시간표와 다음 단계. 해독은 시간표 대신 날짜 · PR 단위로 적었다(규모가 작아서) |
+| D12 ✅ | Stripe, Online migrations at scale — https://stripe.com/blog/online-migrations | 이중 쓰기 4단계 → '더하기만 하는 마이그레이션'의 근거(3.2.2) |
+| D15 ✅ | Notion, Sharding Postgres — https://www.notion.com/blog/sharding-postgres-at-notion | 번호 붙인 결정(Decision 1, 2 …), "검증은 다른 사람이 해야 같은 실수를 두 번 하지 않는다", Difficult lessons learned → 표 21(독립 리뷰), 3.6.9 |
+| ✅ | 토스, 엔지니어링 노트 1 — https://toss.tech/article/engineering-note-1 | 문제 → 해결 방법 → 장점과 한계, 세 칸 구조의 한국어 기술 글 → 각 절을 결론 · 근거 · 잃은 것으로 |
+| ✗ | 우아한형제들 기술 블로그 — https://techblog.woowahan.com/7835/ | 자동 요청이 차단되어 열지 못했다(보안 페이지) |
+| ✗ | 당근 테크 블로그(Medium) | Cloudflare 확인 페이지에 막혀 본문을 열지 못했다. 검색 결과 요약만 봤으므로 인용하지 않았다 |
+
+### 7.2 국내 학생 · 캡스톤 보고서 (3건 + 학교 샘플)
+
+| # | 문서 | 빌린 것 |
+|---|---|---|
+| K1 ✅ | Tesify, 캡스톤디자인 결과보고서 작성법 2026 — https://tesify.cc/capstone-design-gyeolgwa-bogoseo-2026/ | 요구사항 → 대안 → 구현 → 시험의 추적성, 요구사항 번호(R-01)와 시험의 1:1 대응, 충족 · 미달의 솔직한 구분, AI는 평가 대상(설계 판단)을 대신하지 않는다 → 표 4, 3.7 |
+| K2 ✅ | 김동혁, GBSW 통합관리시스템(경북소프트웨어마이스터고) — https://yaki.kr/portfolio/gbsw-platform | 한 줄 소개, 3계층 구조, 번호 매긴 '동작 흐름', '기술적 포인트'(다층 방어, DB 제약, 테스트 3층) → 3.5.1 |
+| K3 ✅ | 신준서, 부산소마고 '마루' 회고록 — https://velog.io/@baeian/maru-memoir | 인터뷰(5명 중 4명)와 비용(연 350만 원)으로 문제를 입증 → 1.1에서 "해독은 아직 이 근거가 없다"를 밝힘 |
+| ✅ | 학교 샘플 「프로젝트 보고서_책마루V1(최종본)」(다시 읽음) | 심사자가 익숙한 형식: 장마다 새 쪽, 그림 아래 캡션, 화면마다 개요 · 기능 · 효과, 결론 '첫째 · 둘째 · 셋째', 제언 '첫째 · 둘째 · 셋째' |
+
+### 7.3 AI 보조 개발 연구 (6건)
+
+| # | 문서 | 확인한 내용 | 보고서에서 |
+|---|---|---|---|
+| AI1 ✅ | Anthropic, Best practices for Claude Code — https://www.anthropic.com/engineering/claude-code-best-practices | "먼저 인터뷰하고 SPEC.md를 쓴다", "통과/실패로 답하는 검사를 준다", "명세 대비로 리뷰하고 사소한 지적은 거른다", "작업마다 worktree", "병합 · 배포는 사람이 승인" | 표 21 |
+| AI2 ✅ | Google Cloud, 2025 DORA Report 발표 — https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report | 약 5,000명 조사, 90%가 AI 사용, 80% 이상이 생산성 향상을 느낌, 30%는 AI 코드를 거의 믿지 않음, "AI는 이미 있는 것을 증폭한다" | 3.7.3 |
+| AI3 ✅ | Stack Overflow 2025 Developer Survey — AI — https://survey.stackoverflow.co/2025/ai | 84%가 사용 또는 계획, 전문 개발자 51%가 매일 사용, 정확도 불신 46% > 신뢰 33%, 가장 큰 불만 "거의 맞지만 완전히 맞지는 않음"(66%) | 3.7.3 |
+| AI4 ✅ | GitHub, Copilot 생산성 연구(2022) — https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/ | 통제 실험에서 과제를 55% 빨리 끝냄(1시간 11분 대 2시간 41분) | 3.7.3 |
+| AI5 ✅ | GitHub, Spec-driven development(Spec Kit) — https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/ | Specify → Plan → Tasks → Implement, 단계마다 검증 뒤 다음 단계 | 표 21 |
+| AI6 ✅ | METR, Early-2025 AI 연구 — https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/ | 숙련 개발자가 AI를 쓰면 19% 느렸고, 본인은 20% 빨라졌다고 믿음 | 3.7.3 |
+
+### 7.4 수익 모델 · 비용 근거 (7건)
+
+| # | 문서 | 확인한 내용 |
+|---|---|---|
+| B1 ✅ | 인사이트, 예스24 '애드온'(2026-01-28) — https://www.insight.co.kr/news/540368 | 독자 추천 링크로 주문이 생기면 주문 금액의 3%를 예치금으로 지급, 월 1회 정산 → r = 3% |
+| B2 ✅ | Amazon Associates 수수료표 — https://affiliate-program.amazon.com/help/node/topic/GRXPHT8U84RAYDXZ | 미국 Physical Books 4.50%, 기타 4.00% |
+| B3 ✅ | Book Riot, How Does Goodreads Make Money? — https://bookriot.com/how-does-goodreads-make-money/ | 후원 뉴스레터 · 신간 메일 · 작가 소개 광고 등(2017 미디어 키트 기준, 오래된 정보라고 기사도 밝힘) |
+| P6 ✅ | Vercel Pricing — https://vercel.com/pricing | Hobby 무료, Pro 월 20달러(사용 크레딧 20달러 포함), 함수 호출 월 100만 회 포함 |
+| P7 ✅ | Neon Pricing — https://neon.com/pricing | Free 0달러(프로젝트당 월 100 CU-시간), Launch CU-시간당 0.106달러 · GB-월 0.35달러, 일반 사용 월 15달러 |
+| P8 ✅ | OpenAI GPT-4o mini — https://platform.openai.com/docs/models/gpt-4o-mini | 100만 토큰당 입력 0.15달러 · 출력 0.60달러 |
+| P9 ✅ | OpenAI text-embedding-3-small — https://platform.openai.com/docs/models/text-embedding-3-small | 100만 토큰당 0.02달러 |
+
+확인하지 못한 것: 알라딘 · 교보 제휴 수수료(알라딘 OpenAPI는 2026-10-30 종료 — `bookstore.py` 주석), 국내 도서 광고의 CPM 시장 단가, 밀리의 서재의 광고 운영, Vercel Hobby 요금제의 상업적 사용 조건(문서 페이지에서 해당 문구를 찾지 못함), 추천 · 보증 표시 관련 법규의 세부.
+
+## 8. 그림을 고른 이유
+
+v2의 그림은 16개다. 정보를 싣지 않는 그림은 뺐다.
+
+| 그림 | 결정 | 한 줄 이유 |
+|---|---|---|
+| 1 수익 구조 | 추가 | 누가 어디에 돈을 내는지와 광고 금지 구역(리더 · AI 답변 · 채팅)을 한 장에 보여 준다 |
+| 2 수익 · 비용 시나리오 | 추가 | 손익분기와 보수 시나리오의 적자를 보여 준다. 제목과 범례에 '가정'을 적었다 |
+| 3 주별 커밋 | 추가 | 6주 공백과 11월 16일 주의 몰림을 보여 준다. 사건 5와 연결된다 |
+| 4 서비스 흐름 | 유지 | 기능이 하나의 흐름(읽기 → 인정 → 진도 · 대결 · 커뮤니티)으로 이어짐을 보여 준다 |
+| 5 시스템 컨텍스트 · 배포 | 추가 | C4 1단계와 배포 구조, CI를 한 장에 담았다. v1의 CI 파이프라인 그림을 흡수했다 |
+| 6 · 7 ER | 유지 | DB 절의 핵심. 한 장이면 글자가 너무 작아 둘로 나눈 v1 구성을 유지 |
+| 8 네 층 구조 | 유지(단순화) | 외부 시스템은 그림 5로 옮기고, 층과 규칙의 위치만 남겼다 |
+| 9 읽기 인증 시퀀스 | 유지(다시 그림) | 글자를 키우고 참여자 이름을 줄여 A4에서 읽히게 했다 |
+| 10 책에게 물어보기 | 갱신 | 하이브리드 검색(#67)과 문장 단위 검사(#68)를 단계로 넣었다. 검토 중인 단계는 점선 |
+| 11 ~ 15 화면 | 유지 | 심사자가 익숙한 구현 결과 화면. 예시 계정으로 찍은 것 |
+| 16 테스트 수 | 추가 | "테스트가 관문이었다"는 주장의 근거. 되돌리기로 생긴 굴곡도 보인다 |
+| CI 파이프라인 단독 | 삭제 | 그림 5에 흡수 |
+| RAG 전후 막대 | 삭제 | 숫자가 둘뿐이라 표 14가 더 정확하다 |
+| 코드 줄 수 막대 · 경쟁사 비교 그림 · 위험 행렬 그림 | 삭제 | 각각 표 16 · 표 5 · 표 23이 같은 정보를 더 정확히 전한다 |
+| 간트 차트 | 삭제 | 그림 3과 부록 A(표 24)가 같은 정보를 준다 |
+| 스트리밍 시퀀스 | 삭제 | 그림 10의 ⑦ 단계로 충분하다 |
+
+차트 3개(그림 2 · 3 · 16)는 `tools/make_charts.py`로 만든다. 색은 데이터 시각화 기본 팔레트의 1번(파랑) · 2번(주황)이고, 검증 스크립트로 색각 이상 구분(ΔE 26.6)을 확인했다. 주황은 흰 바탕 대비가 2.88:1이라 선 끝에 값 라벨을 직접 달았다.
+
+## 9. v2에서 다시 잰 숫자
+
+| 항목 | 값 | 방법 |
+|---|---|---|
+| 테스트 | #66 700 통과 · 1 건너뜀, #67 712 · 1, #68 719 · 1 (수집 701 · 713 · 720) | 각 브랜치를 풀어 `pytest -q` |
+| RAG 평가 | #66 검색 10/17, #67 15/17, 둘 다 유출 0/14 | 각 브랜치에서 `AI_PROVIDER=fake python scripts/eval_rag.py` |
+| AI 공동 작성 커밋 | 병합 제외 180개 중 162개(Opus 5.5 105 · Fable 5.2 36 · Fable 5.1 17 · Opus 5 4) | `main`, #66 · #67 · #68 브랜치의 `Co-Authored-By` |
+| 주별 커밋 | 9/7 12 · 10/26 33 · 11/2 20 · 11/9 20 · 11/16 88 · 11/23 2 · 11/30 5(나머지 주 0) | 작성일 기준 |
+| 앱 Python | 18,970줄 = 최상위 6,727 + 하위 패키지 12,243 | `wc -l`. 코디네이터가 준 12,243은 하위 패키지만 센 값 |
+| 추적 파일 | 553개 | `git ls-tree -r origin/10x4hs/hardening` |
+| 운영 점검 | 공개 경로 12개 200, 첫 요청 4.7초, 보안 헤더 6종, `/look` 게시물 0개 | `curl`(GET만) |
+| Dependabot | 취약점 알림 꺼짐(404), 자동 보안 수정 꺼짐 | `gh api repos/10x4hs/haedok/vulnerability-alerts` |

@@ -299,9 +299,13 @@ def build_docx(meta: dict[str, str], blocks: list[Block], out: Path, toc_pages: 
 
     # ---- 표지
     p = doc.add_paragraph()
+    p.paragraph_format.tab_stops.add_tab_stop(Cm(16.0), WD_TAB_ALIGNMENT.RIGHT)
     r = p.add_run(meta.get("year", ""))
     set_font(r, BODY_FONT, 12, True)
     r.underline = True
+    if meta.get("cohort"):
+        r = p.add_run("\t" + meta["cohort"])
+        set_font(r, BODY_FONT, 12, True)
     for _ in range(5):
         doc.add_paragraph()
     p = doc.add_paragraph()
@@ -329,7 +333,9 @@ def build_docx(meta: dict[str, str], blocks: list[Block], out: Path, toc_pages: 
     t.style = "Table Grid"
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     for row, (k, v) in zip(
-        t.rows, [("명단", meta.get("members", "")), ("담당교사 확인", meta.get("teacher", ""))], strict=True
+        t.rows,
+        [("명단", meta.get("members", "")), ("담당교사 확인", "\u3000" * 10 + meta.get("teacher", ""))],
+        strict=True,
     ):
         row.cells[0].width, row.cells[1].width = Cm(3.5), Cm(11)
         for cell, txt, bold in ((row.cells[0], k, True), (row.cells[1], v, False)):
@@ -421,7 +427,7 @@ def build_docx(meta: dict[str, str], blocks: list[Block], out: Path, toc_pages: 
         if b.kind == "h1":
             hp = doc.add_paragraph(style="Heading 1")
             refs = b.text.startswith("부록 B")
-            cont = b.text.startswith("부록")
+            cont = b.text.startswith(("부록", "용어"))
             hp.paragraph_format.page_break_before = not cont
             if cont:
                 hp.paragraph_format.space_before = Pt(24)
@@ -625,7 +631,8 @@ blockquote {
 }
 blockquote p { text-indent: 0; margin: 0; }
 .cover { height: 255mm; position: relative; text-align: center; }
-.cover .year { text-align: left; font-weight: 700; text-decoration: underline; font-size: 12pt; }
+.cover .year { display: flex; justify-content: space-between; font-weight: 700; font-size: 12pt; }
+.cover .year span:first-child { text-decoration: underline; }
 .cover .kind { margin-top: 52mm; font-size: 28pt; font-weight: 800; letter-spacing: 0.06em; }
 .cover .title { margin-top: 16mm; font-size: 30pt; font-weight: 800; }
 .cover .subtitle {
@@ -682,14 +689,16 @@ def build_html(meta: dict[str, str], blocks: list[Block], toc_pages: dict[str, i
         f"<title>{html.escape(meta.get('title', ''))} 프로젝트 보고서</title>",
         f"<style>{CSS}</style></head><body>",
         "<section class='cover'>",
-        f"<div class='year'>{html.escape(meta.get('year', ''))}</div>",
+        f"<div class='year'><span>{html.escape(meta.get('year', ''))}</span>"
+        f"<span class='cohort'>{html.escape(meta.get('cohort', ''))}</span></div>",
         "<div class='kind'>팀 프로젝트 보고서</div>",
         f"<div class='title'>{html.escape(meta.get('title', ''))}</div>",
         f"<div class='subtitle'>{html.escape(meta.get('subtitle', ''))}</div>",
         f"<div class='team'>{html.escape(meta.get('team', ''))}</div>",
         "<table>",
         f"<tr><td class='k'>명단</td><td>{html.escape(meta.get('members', ''))}</td></tr>",
-        f"<tr><td class='k'>담당교사 확인</td><td>{html.escape(meta.get('teacher', ''))}</td></tr>",
+        f"<tr><td class='k'>담당교사 확인</td><td style='text-align:right;padding-right:16mm'>"
+        f"{html.escape(meta.get('teacher', ''))}</td></tr>",
         "</table>",
         f"<div class='school'>{html.escape(meta.get('school', ''))}</div>",
         "</section>",
@@ -709,7 +718,7 @@ def build_html(meta: dict[str, str], blocks: list[Block], toc_pages: dict[str, i
         b = blocks[i]
         if b.kind in ("h1", "h2", "h3", "h4"):
             cls = ""
-            if b.kind == "h1" and b.text.startswith("부록"):
+            if b.kind == "h1" and b.text.startswith(("부록", "용어")):
                 cls = " class='cont'"
             if b.kind == "h1" and b.text.startswith("부록 B"):
                 parts.append("<div class='refs'>")

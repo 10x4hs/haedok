@@ -1,0 +1,29 @@
+flowchart LR
+    U(["독자<br/>휴대폰 · PC 브라우저<br/>PWA · Android APK(TWA)"])
+    subgraph V["Vercel (서버리스)"]
+      F["Python Function<br/>api/index.py → FastAPI<br/>최대 60초 · 본문 4.5MB"]
+      ST["정적 파일<br/>CSS · JS · APK"]
+    end
+    subgraph N["Neon"]
+      PG[("PostgreSQL + pgvector<br/>테이블 50개")]
+    end
+    AI["AI 공급자<br/>(OpenAI 호환 API)<br/>대화 · 임베딩"]
+    BK["도서 소스<br/>위키문헌 · Gutendex(본문)<br/>카카오 · 네이버 · Google Books"]
+    SH["알라딘 상품 페이지<br/>(구매는 독자가 이동)"]
+    ML["메일<br/>Apps Script → Brevo → Resend → SMTP"]
+    subgraph G["GitHub"]
+      PR["Pull Request"] --> CI["Actions CI<br/>ruff · pytest<br/>마이그레이션 왕복"]
+      CR["매일 06:10 KST<br/>베스트셀러 갱신"]
+    end
+    U -->|HTTPS| F
+    U --> ST
+    F -->|"풀러 연결"| PG
+    F --> AI
+    F --> BK
+    F --> ML
+    U -.->|"구매 링크"| SH
+    CI -->|"main 병합 → 자동 배포"| V
+    CR -->|"데이터 커밋"| V
+    OP["운영자"] -.->|"직접 연결로 마이그레이션(수동)"| PG
+    classDef ext fill:#F6F7F9,stroke:#9AA7B8,color:#2B3645,stroke-dasharray: 4 3;
+    class AI,BK,SH,ML ext;

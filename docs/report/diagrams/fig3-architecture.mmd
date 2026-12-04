@@ -1,20 +1,9 @@
 flowchart TB
-    U(["휴대폰 · PC 브라우저<br/>PWA · Android TWA"])
-    subgraph VF["Vercel Python Function — api/index.py (maxDuration 60초)"]
-      direction TB
-      L1["① 화면 층<br/>Jinja2 템플릿 80개 + 바닐라 JS 25개 · CSS 17개<br/>app/templates · app/static"]
-      L2["② 라우트 층<br/>HTTP 168개 + WebSocket 1개 · 로그인 · CSRF · 기능 스위치<br/>app/web.py · app/api/ · app/*.py"]
-      L3["③ 서비스 층 — 규칙이 사는 곳 (모듈 30개)<br/>읽기 시간 판정 · 스포일러 가드 · 대결 · 마일리지 · 목표 · 채팅 · 게시물 · AI"]
-      L1 --> L2 --> L3
-    end
-    U -->|"HTTPS 요청 · 3초 폴링"| L1
-    L3 --> D4[("④ DB 층<br/>PostgreSQL(Neon) + pgvector · 테이블 50개<br/>로컬 · 테스트는 SQLite · Alembic 20개")]
-    L3 -->|"고전 전문"| EX1["위키문헌 · Gutendex"]
-    L3 -->|"메타데이터"| EX2["카카오 · 네이버 · Google Books"]
-    L3 -->|"인증 코드 메일"| EX3["Apps Script → Brevo → Resend → SMTP"]
-    L3 -->|"채팅 · 임베딩(OpenAI 호환)"| EX4["LLM 공급자"]
-    GH["GitHub Actions<br/>CI · 매일 베스트셀러"] -->|"main 병합 → 자동 배포"| VF
+    L1["① 화면 층 — Jinja2 템플릿 80개 · JS 25개 · CSS 17개<br/>app/templates · app/static"]
+    L2["② 라우트 층 — HTTP 168개 + WebSocket 1개<br/>로그인 · CSRF · 기능 스위치 확인 후 서비스 호출<br/>app/web.py · app/api/ · app/*.py"]
+    L3["③ 서비스 층 — 규칙이 있는 유일한 곳(모듈 30개)<br/>읽기 시간 판정 · 스포일러 가드 · 대결 · 마일리지 · 채팅 · AI<br/>app/services/"]
+    L4[("④ DB 층 — SQLAlchemy 2 모델 · Alembic 20개<br/>운영 PostgreSQL · 테스트 SQLite")]
+    L1 --> L2 --> L3 --> L4
+    T["테스트 701개<br/>서비스 함수를 직접 검증"] -.-> L3
     classDef layer fill:#EEF2F7,stroke:#4A5A70,color:#1B2430;
-    classDef ext fill:#F6F7F9,stroke:#9AA7B8,color:#2B3645,stroke-dasharray: 4 3;
     class L1,L2,L3 layer;
-    class EX1,EX2,EX3,EX4,GH ext;

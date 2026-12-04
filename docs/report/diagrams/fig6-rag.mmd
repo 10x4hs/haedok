@@ -1,12 +1,16 @@
 flowchart TB
-    Q(["독자의 질문<br/>'편지를 쓴 아이는 어디 살아?'"]) --> V1["① 인정된 마지막 쪽 구하기<br/>social.verified_of() — 반응 · 방 채팅과 같은 기준"]
-    V1 --> V2["② 그 쪽까지의 본문만 조각내 벡터화<br/>(없을 때만, 한 번에 예산만큼)"]
-    V2 --> V3["③ 질문 임베딩 → 코사인 거리로 가까운 6개(TOP_K)<br/>SQL WHERE chunk_index ≤ 인정 쪽"]
-    V3 --> G1{"④ 프롬프트 직전 2차 필터<br/>보낼 조각이 모두 읽은 쪽인가?"}
-    G1 -->|"가까운 조각 없음"| NO["AI를 부르지 않음<br/>'아직 읽은 부분에는 그 내용이 없어요'"]
-    G1 -->|"있음"| LLM["⑤ LLM 호출 (OpenAI 호환 API)<br/>시간 예산 40초 · 하루 상한 · 재시도 제한"]
-    LLM --> C1["⑥ 출력 검증 clean_cites()<br/>보내지 않은 쪽을 인용한 문장은 문장째 삭제"]
-    C1 --> A(["답 + 근거 쪽 표시<br/>최근 5개 문답 저장"])
-    LLM -.->|"시간 초과 · 장애"| DOWN["'잠시 뒤에 다시' 안내"]
+    Q(["질문"]) --> V1["① 인정 쪽 구하기<br/>social.verified_of() — 반응 · 채팅과 같은 기준"]
+    V1 --> V2["② 읽은 쪽까지의 본문 조각만 후보로<br/>chunk_index ≤ 인정 쪽 (SQL 조건)"]
+    V2 --> S1["③-a 벡터 검색<br/>코사인 거리(pgvector)"]
+    V2 --> S2["③-b 낱말 검색 (#67)<br/>2·3글자 n-gram BM25<br/>idf도 읽은 조각에서만 계산"]
+    S1 --> RRF["④ 순위 합치기(RRF, k=60)<br/>상위 6조각"]
+    S2 --> RRF
+    RRF --> G{"⑤ 근거가 있는가?<br/>코사인 ≥ 하한 또는 겹침 ≥ 0.75"}
+    G -->|없음| NO["AI 호출 없이<br/>'아직 읽은 부분에는 그 내용이 없어요'"]
+    G -->|있음| LLM["⑥ LLM 호출<br/>요청당 시간 예산 40초 · 하루 40번"]
+    LLM --> CF["⑦ 문장 단위 검사 (#68)<br/>끝난 문장만 내보내고<br/>보내지 않은 쪽을 인용한 문장은 버림"]
+    CF --> OUT(["답 + 근거 쪽<br/>스트리밍(SSE) 또는 한 번에"])
     classDef guard fill:#FFF4E5,stroke:#C77700,color:#4A2C00;
-    class V1,V3,G1,C1 guard;
+    classDef pr fill:#FFFFFF,stroke:#8A97A8,color:#2B3645,stroke-dasharray: 5 4;
+    class V1,V2,G,CF guard;
+    class S2 pr;
