@@ -152,6 +152,10 @@ class Settings(BaseSettings):
     ai_embed_batch: int = 64  # 임베딩 한 번에 보내는 문장 수(무료 요금제는 작게)
     ai_retries: int = 2  # 429·503 이면 기다렸다 다시 보내는 횟수
     ai_retry_max_seconds: float = 8.0  # 한 번에 기다리는 최대 시간(요청 화면이 오래 멈추지 않게)
+    # 책에게 물어보기 답을 문장 단위로 흘려 보낸다(AI_STREAM, text/event-stream). Vercel Python 함수는 응답
+    # 스트리밍을 기본으로 지원한다. 끄면 흘려 받기 주소가 404 가 되고 화면은 예전처럼 답을 한 번에 받는다.
+    # 켠 채로 중간에서 응답이 모아져도(버퍼링) 화면은 같은 답을 끝에 한 번에 보여 줄 뿐이다
+    ai_stream: bool = True
     # 책에게 물어보기 · 나를 위한 다음 책 · /admin/ai (FEATURE_AI_RAG). AI 가 꺼져 있어도 입구가 숨는다
     feature_ai_rag: bool = True
     # AI 서점 도우미(/assistant) · 독서 요약(/me/recap) — AI 가 꺼져 있으면 이 값과 상관없이 숨는다

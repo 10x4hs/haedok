@@ -6,8 +6,12 @@ FEATURE_AI_RAG 가 꺼져 있거나 AI 가 설정되지 않았으면(ai.enabled(
 
 from __future__ import annotations
 
+import contextlib
+import json
+from collections.abc import AsyncIterator
+
 from fastapi import APIRouter, Depends, Form, Header, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -24,6 +28,7 @@ from app.web import _render, templates
 router = APIRouter(include_in_schema=False)
 
 templates.env.globals["ai_rag_on"] = recs.on
+templates.env.globals["ai_stream_on"] = lambda: get_settings().ai_stream
 if get_settings().feature_ai_rag and ("/admin/ai", "AI") not in admin.NAV:
     admin.NAV.append(("/admin/ai", "AI"))
 
@@ -143,6 +148,48 @@ async def ask_api(
         raise HTTPException(422, "질문을 적어 주세요")
     a = await rag.ask(session, user, book, question)
     return JSONResponse(a.as_dict() | {"question": question[: rag.MAX_QUESTION]})
+
+
+def _sse(event: str, data: dict) -> str:
+    # json.dumps 는 줄바꿈을 \n 으로 적으므로 data 는 늘 한 줄이다
+    return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+
+
+@router.post("/api/v1/books/{book_id}/ask/stream")
+async def ask_stream_api(
+    request: Request,
+    book_id: int,
+    body: AskIn,
+    x_csrf_token: str | None = Header(None),
+    session: AsyncSession = Depends(get_session),
+    user: User = Depends(auth.require_api_user),
+) -> StreamingResponse:
+    """POST /api/v1/books/{id}/ask 와 같은 검사 · 같은 답을 text/event-stream 으로 흘려 보낸다.
+
+    event: start — 검사를 통과했다. event: text {"text"} — 스포일러 규칙을 통과한 끝난 문장들.
+    event: done {"kind", "answer", "pages", "id", "building", "question"} — 저장된 답. kind 가 ok 가 아니면
+    화면은 받은 text 를 버리고 이 answer 를 쓴다. 검사(로그인 · CSRF · 책 · 빈 질문)에 걸리면 흘려 보내기 전에
+    보통의 4xx 를 돌려준다."""
+    _require_on()
+    if not get_settings().ai_stream:
+        raise HTTPException(404)
+    auth.check_csrf(request, x_csrf_token)
+    book = await _book_for(session, book_id, user)
+    question = " ".join(body.question.split())
+    if not question:
+        raise HTTPException(422, "질문을 적어 주세요")
+
+    async def events() -> AsyncIterator[str]:
+        yield _sse("start", {})
+        async with contextlib.aclosing(rag.ask_stream(session, user, book, question)) as it:
+            async for name, data in it:
+                if name == "done":
+                    data = data | {"question": question[: rag.MAX_QUESTION]}
+                yield _sse(name, data)
+
+    # no-store: 가운데서 모아 두지 말 것 · X-Accel-Buffering: 프록시(nginx 류)가 모으지 않게
+    headers = {"Cache-Control": "no-store", "X-Accel-Buffering": "no"}
+    return StreamingResponse(events(), media_type="text/event-stream", headers=headers)
 
 
 @router.delete("/api/v1/books/{book_id}/ask")

@@ -1,6 +1,6 @@
 {# 책에게 물어보기 — 리더 안의 시트. 읽은 쪽까지만 보고 답한다(서버가 보장). 글은 모두 textContent 로 넣는다 #}
 <link rel="stylesheet" href="/static/ai.css">
-<div class="sheet-wrap" id="askWrap" data-lenis-prevent hidden data-book="{{ book.id }}" data-csrf="{{ csrf }}">
+<div class="sheet-wrap" id="askWrap" data-lenis-prevent hidden data-book="{{ book.id }}" data-csrf="{{ csrf }}"{% if ai_stream_on() %} data-stream="/api/v1/books/{{ book.id }}/ask/stream"{% endif %}>
   <section class="sheet glass ask-sheet" role="dialog" aria-modal="true" aria-labelledby="askTitle" tabindex="-1">
     <header class="sheet-h">
       <h2 id="askTitle">책에게 물어보기</h2>
@@ -19,4 +19,5 @@
     <div class="ask-foot"><span class="hint" id="askMsg" role="status"></span><button type="button" class="link-btn" id="askClear" hidden>기록 지우기</button></div>
   </section>
 </div>
+<script src="/static/ask-stream.js" defer></script>
 <script src="/static/ask.js" defer></script>
