@@ -14,6 +14,8 @@
 • [AI2] Google Cloud. (2025). Announcing the 2025 DORA Report. https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report
 • [AI3] Stack Overflow. (2025). 2025 Developer Survey — AI. https://survey.stackoverflow.co/2025/ai
 • [AI6] METR. (2025). Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity. https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/
+• [S1] 「문서에서 명세로 — xDD, SDD, 그리고 3R」 발표 자료. (2026.11). 명세 주도 개발(SDD)의 흐름과 3R.
+• [S2] superclaude-code 워크플로: 단계와 검사 관문. (2026.12). 개발 파이프라인 문서.
 • [G1] GitHub Docs. GitHub flow. https://docs.github.com/en/get-started/using-github/github-flow
 • [G2] DORA. Capabilities: Trunk-based development. https://dora.dev/capabilities/trunk-based-development/
 • [G3] Winters, T. et al. (2020). Software Engineering at Google, Ch. 16. https://abseil.io/resources/swe-book/html/ch16
