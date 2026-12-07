@@ -647,6 +647,7 @@ ACCOUNT_ERRORS = {
     "match": "새 비밀번호가 서로 달라요",
     "limit": auth.PASSWORD_CHANGE_MSG,
     "confirm": "확인용 이메일이 계정 이메일과 달라요",
+    "delete": "계정을 지우지 못했어요. 잠시 뒤에 다시 해 주세요",
 }
 
 
@@ -708,7 +709,8 @@ async def delete_my_account(
     auth.check_csrf(request, csrf)
     if not user.email or auth.normalize_email(confirm_email) != user.email:
         return _account_back("confirm", error=True)
-    await auth.delete_account(session, user)
+    if not await auth.delete_account(session, user):
+        return _account_back("delete", error=True)
     request.session.clear()
     return RedirectResponse("/", status_code=303)
 

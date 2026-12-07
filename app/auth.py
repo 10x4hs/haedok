@@ -21,9 +21,10 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import ratelimit
 from app.core.config import get_settings
 from app.db.session import get_session
-from app.models import PasswordReset, Room, SignupVerification, Team, User
+from app.models import MailLog, PasswordReset, Room, RoomMember, SignupVerification, Team, User
 from app.services import sample
 
 BCRYPT_COST = 12
@@ -278,15 +279,42 @@ def bump_session_version(user: User) -> None:
     user.session_version = (user.session_version or 0) + 1
 
 
-async def delete_account(session: AsyncSession, user: User) -> None:
-    """관리자 삭제(app/admin.py delete_user)와 같은 순서로 지운다.
-    rooms.owner_id · teams.created_by 는 CASCADE가 아니라 먼저 지우고, 나머지는 FK CASCADE."""
-    for room in await session.scalars(select(Room).where(Room.owner_id == user.id)):
-        await session.delete(room)
-    for team in await session.scalars(select(Team).where(Team.created_by == user.id)):
-        await session.delete(team)
-    await session.delete(user)
-    await session.commit()
+async def delete_account(session: AsyncSession, user: User) -> bool:
+    """계정과 그 흔적을 지운다 — 내 정보(app/web.py)와 관리자(app/admin.py) 삭제가 같이 쓴다.
+
+    - 내가 방장인 대결방은 가장 먼저 들어온 다른 멤버에게 넘긴다. 방을 지우면 다른 멤버의
+      방 채팅까지 CASCADE로 사라지므로, 남은 사람이 없을 때만 지운다.
+    - teams.created_by 는 CASCADE가 아니라 먼저 지운다(팀을 만드는 화면은 아직 없다).
+    - 사용자 FK가 없는 이메일 흔적: mail_logs · password_resets · signup_verifications · rate_limits 키.
+    - 나머지는 FK CASCADE. 제약에 걸리면 되돌리고 False를 돌려준다.
+    """
+    uid, email = user.id, user.email
+    try:
+        for room in (await session.scalars(select(Room).where(Room.owner_id == uid))).all():
+            heir = await session.scalar(
+                select(RoomMember.user_id)
+                .where(RoomMember.room_id == room.id, RoomMember.user_id != uid)
+                .order_by(RoomMember.joined_at, RoomMember.user_id)
+                .limit(1)
+            )
+            if heir is None:
+                await session.delete(room)
+            else:
+                room.owner_id = heir
+        for team in await session.scalars(select(Team).where(Team.created_by == uid)):
+            await session.delete(team)
+        if email:
+            await session.execute(delete(MailLog).where(MailLog.to_email == email))
+            await session.execute(delete(PasswordReset).where(PasswordReset.email == email))
+            await session.execute(delete(SignupVerification).where(SignupVerification.email == email))
+            await ratelimit.forget_email(session, email)
+        await session.flush()  # 방 넘기기를 사용자 삭제보다 먼저 반영한다
+        await session.delete(user)
+        await session.commit()
+    except IntegrityError:
+        await session.rollback()
+        return False
+    return True
 
 
 # 로그인 횟수 제한은 app/core/ratelimit.py(DB 고정창)가 맡는다 — 서버리스 인스턴스 사이에도 공유된다

@@ -8,7 +8,7 @@ SQLite(로컬·테스트)와 Postgres(운영) 둘 다 같은 문법을 지원한
 import time
 from datetime import UTC, datetime
 
-from sqlalchemy import Column, DateTime, Integer, String, Table, case, select
+from sqlalchemy import Column, DateTime, Integer, String, Table, case, delete, or_, select
 from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -108,3 +108,21 @@ async def check_signup(session: AsyncSession, email: str, ip: str) -> None:
 
 async def check_join(session: AsyncSession, user_id: int) -> None:
     await check(session, f"join:{user_id}", JOIN_LIMIT, WINDOW_S, JOIN_MSG)
+
+
+async def forget_email(session: AsyncSession, email: str) -> None:
+    """키에 이메일이 들어간 행을 지운다(탈퇴). 커밋은 부른 쪽이 한다.
+
+    이메일이 들어가는 키: login:{email}|{ip} · signup:{email} · reset:{email}(app/web.py 재설정).
+    나머지 키는 IP나 사용자 id라 이메일이 없다 — 보존 기간이 지나면 retention.purge가 지운다.
+    """
+    email = email.strip().lower()
+    key = rate_limits.c.key
+    await session.execute(
+        delete(rate_limits).where(
+            or_(
+                key.in_([f"signup:{email}", f"reset:{email}"]),
+                key.startswith(f"login:{email}|", autoescape=True),
+            )
+        )
+    )
