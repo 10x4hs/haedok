@@ -1,6 +1,6 @@
 {
  "source": "Yes24 분야별 베스트 (소설·인문·에세이)",
- "updated": "2026-12-06",
+ "updated": "2026-12-07",
  "books": [
   {
    "id": "y197068949",
@@ -69,17 +69,6 @@
    "category": "인문"
   },
   {
-   "id": "y195028168",
-   "title": "마음의 어휘력",
-   "author": "조아란, 권희, 이정윤",
-   "publisher": "페이지2북스",
-   "price": 15120,
-   "cover": "https://image.yes24.com/goods/195028168/XL",
-   "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=EBook&SearchWord=%EB%A7%88%EC%9D%8C%EC%9D%98+%EC%96%B4%ED%9C%98%EB%A0%A5",
-   "rank": 1,
-   "category": "에세이"
-  },
-  {
    "id": "y197313567",
    "title": "라이온즈 블루 그 자체",
    "author": "윤승재",
@@ -87,6 +76,17 @@
    "price": 19800,
    "cover": "https://image.yes24.com/goods/197313567/XL",
    "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=EBook&SearchWord=%EB%9D%BC%EC%9D%B4%EC%98%A8%EC%A6%88+%EB%B8%94%EB%A3%A8+%EA%B7%B8+%EC%9E%90%EC%B2%B4",
+   "rank": 1,
+   "category": "에세이"
+  },
+  {
+   "id": "y195028168",
+   "title": "마음의 어휘력",
+   "author": "조아란, 권희, 이정윤",
+   "publisher": "페이지2북스",
+   "price": 15120,
+   "cover": "https://image.yes24.com/goods/195028168/XL",
+   "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=EBook&SearchWord=%EB%A7%88%EC%9D%8C%EC%9D%98+%EC%96%B4%ED%9C%98%EB%A0%A5",
    "rank": 2,
    "category": "에세이"
   },
