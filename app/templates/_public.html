@@ -3,8 +3,8 @@
 
 {# base.html의 head_extra 블록에 넣는다 — 공개 페이지에서만 읽는 스타일·스크립트 #}
 {% macro public_head() -%}
-<link rel="stylesheet" href="/static/public.css">
-<script src="/static/public.js" defer></script>
+<link rel="stylesheet" href="{{ static_url('public.css') }}">
+<script src="{{ static_url('public.js') }}" defer></script>
 {%- endmacro %}
 
 {# 위쪽 메뉴: 왼쪽 偕讀 로고, 가운데 유리 알약 세 개, 오른쪽 로그인. 지금 페이지는 aria-current로 표시 #}
@@ -12,7 +12,7 @@
 <a class="pn-skip" href="#main">본문으로 건너뛰기</a>
 <header class="pn">
   <div class="pn-in">
-    <a class="pn-home" href="/" aria-label="해독 첫 화면"{% if current == 'home' %} aria-current="page"{% endif %}>{{ brand() }}</a>
+    <a class="pn-home" href="/" aria-label="偕讀 해독 첫 화면"{% if current == 'home' %} aria-current="page"{% endif %}>{{ brand() }}</a>
     <nav class="pn-links" aria-label="안내">
       {%- for href, key, label in [('/look', 'look', '둘러보기'), ('/guide', 'guide', '사용법'), ('/docs', 'docs', 'Docs'), ('/developers', 'developers', 'Developer')] %}
       <a class="pn-pill" href="{{ href }}"{% if current == key %} aria-current="page"{% endif %}>{{ label }}</a>
@@ -26,7 +26,7 @@
 {% macro public_footer() -%}
 <footer class="pf">
   <div class="pub-wrap pf-in">
-    <a class="pf-home" href="/" aria-label="해독 첫 화면">{{ brand() }}</a>
+    <a class="pf-home" href="/" aria-label="偕讀 해독 첫 화면">{{ brand() }}</a>
     <nav class="pf-links" aria-label="바닥글">
       <a href="/look">둘러보기</a>
       <a href="/guide">사용법</a>
@@ -35,6 +35,12 @@
       <a href="https://github.com/10x4hs/haedok" rel="noopener">GitHub</a>
     </nav>
     <p class="pf-note">같은 책을 각자의 속도로 함께 읽어요.</p>
+    {#- 처리방침은 굵게: 개인정보 보호법 제30조 — 누구나 쉽게 찾을 수 있게 #}
+    <nav class="pf-links pf-legal" aria-label="정책과 문의">
+      <a href="/privacy"><b>개인정보 처리방침</b></a>
+      <a href="/terms">이용약관</a>
+      <a href="mailto:{{ contact_email() }}">문의</a>
+    </nav>
   </div>
 </footer>
 {%- endmacro %}

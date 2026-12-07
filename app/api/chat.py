@@ -15,17 +15,19 @@ POST   /api/v1/chat/messages/{id}/report        {"reason"}
 
 import datetime as dt
 
+import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.deps import get_http_client
 from app.auth import check_csrf, require_api_user
 from app.core import ratelimit
 from app.core.config import get_settings
 from app.db.session import get_session
 from app.models import User
-from app.services import chat
+from app.services import chat, reports
 
 
 def require_chat() -> None:
@@ -166,17 +168,20 @@ async def report_message(
     request: Request,
     x_csrf_token: str | None = Header(None),
     session: AsyncSession = Depends(get_session),
+    client: httpx.AsyncClient = Depends(get_http_client),
     user: User = Depends(require_api_user),
 ):
     check_csrf(request, x_csrf_token)
     try:
-        await chat.report(session, user, message_id, body.reason)
+        created = await chat.report(session, user, message_id, body.reason)
     except chat.NotFound as e:
         raise HTTPException(404, "message not found") from e
     except chat.ChatError as e:
         raise HTTPException(e.status, e.message) from e
     except ratelimit.RateLimited as e:
         return _limited(e)
+    if created:  # 개인 대화일 수 있어 메일에는 메시지도 사유도 싣지 않는다(reports.alert)
+        await reports.alert(session, client, "chat", str(request.base_url))
     return {"ok": True}
 
 

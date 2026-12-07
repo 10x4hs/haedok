@@ -15,7 +15,9 @@
   </div>
 </section>
 {# race.css는 트랙보다 먼저, 그러나 main의 첫 자식은 아니게(.split 레이아웃이 첫 자식을 왼쪽 열로 보낸다) #}
-<link rel="stylesheet" href="/static/race.css">
+<link rel="stylesheet" href="{{ static_url('race.css') }}">
+{% if error %}<p class="form-err rc-flash" role="alert">{{ error }}</p>
+{% elif msg %}<p class="form-ok rc-flash" role="status">{{ msg }}</p>{% endif %}
 
 <section class="rc-sec" aria-labelledby="rcTrackH">
   <header class="rc-h">
@@ -76,7 +78,43 @@
   </div>
   <span class="muted small" id="copied" aria-live="polite"></span>
 </section>
-<script src="/static/palette.js"></script>
+
+{# 멤버 관리 — 방장은 내보내기(그 방에 다시 못 들어온다), 다른 멤버는 나가기(다시 들어올 수 있다).
+   방장은 나갈 수 없다. 누가 나가도 남긴 문장 · 채팅은 그대로 둔다 #}
+{% if is_owner %}
+{% set others = board|rejectattr('is_me')|list %}
+<section class="row rc-sec rc-people" aria-labelledby="rcPeopleH">
+  <div class="row-h"><h2 id="rcPeopleH">멤버 관리</h2><span class="mono muted">방장만 보여요</span></div>
+  {% if others %}
+  <ul class="rc-people-list">
+    {% for s in others %}
+    <li>
+      <div class="rc-person">{{ avatar(s.user) }}<b>{{ s.user.nickname }}</b></div>
+      <details class="rc-confirm">
+        <summary>내보내기</summary>
+        <form method="post" action="/races/{{ room.id }}/kick"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="user_id" value="{{ s.user.id }}">
+          <p class="muted small">{{ s.user.nickname }}님은 이 방에 다시 들어올 수 없어요. 남긴 문장과 채팅은 그대로 남아요.</p>
+          <button class="btn ghost wide rc-danger">{{ s.user.nickname }}님 내보내기</button></form>
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted small">아직 나 혼자예요. 위의 초대 코드를 친구에게 보내 보세요.</p>
+  {% endif %}
+</section>
+{% else %}
+<section class="row rc-sec rc-people">
+  <details class="rc-confirm rc-leave">
+    <summary class="btn ghost wide">대결방 나가기</summary>
+    <form method="post" action="/races/{{ room.id }}/leave"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <p class="muted small">순위와 함께 밑줄에서 빠져요. 남긴 문장과 채팅은 그대로 남고, 초대 코드로 다시 들어올 수 있어요.</p>
+      <button class="btn ghost wide rc-danger">나가기</button></form>
+  </details>
+</section>
+{% endif %}
+<script src="{{ static_url('palette.js') }}"></script>
+<script src="{{ static_url('report.js') }}"></script>
 <script nonce="{{ csp_nonce }}">
 (() => {
   const share = document.getElementById('share'), note = document.getElementById('copied');
@@ -199,6 +237,7 @@
     if (d) { lastBoard = d; render(d); } else if (lastBoard && p) paintTrack(lastBoard);
   };
   const feed = document.getElementById('quotes');
+  const reportedQuotes = new Set();  // 이번에 신고한 문장 — 피드를 다시 그려도 '신고함'으로 둔다
   let feedSig = '';
   const loadQuotes = async () => {
     const d = await getJSON(`/api/v1/races/${room}/quotes`);
@@ -213,7 +252,22 @@
       const bq = document.createElement('blockquote');
       bq.textContent = q.sealed ? '아직 읽지 않은 쪽의 문장이에요 — 거기까지 읽으면 열려요' : `“${q.text}”`;
       const meta = document.createElement('div'); meta.className = 'meta mono';
-      meta.textContent = `${q.nickname}${q.me ? ' (나)' : ''} · ${q.chunk + 1}쪽`;
+      const who = document.createElement('span');
+      who.textContent = `${q.nickname}${q.me ? ' (나)' : ''} · ${q.chunk + 1}쪽`;
+      meta.appendChild(who);
+      // 남의 문장(봉인되지 않은 것)은 신고할 수 있다 — 이유 고르기는 report.js
+      if (!q.me && !q.sealed && window.haedokReport) {
+        const rep = document.createElement('button');
+        rep.type = 'button'; rep.className = 'rp-btn';
+        rep.textContent = reportedQuotes.has(q.id) ? '신고함' : '신고';
+        rep.disabled = reportedQuotes.has(q.id);
+        rep.setAttribute('aria-label', `${q.nickname}님의 문장 신고`);
+        rep.addEventListener('click', () => window.haedokReport(rep, `/api/v1/races/${room}/quotes/${q.id}/report`, (text, kind) => {
+          if (kind === 'success') reportedQuotes.add(q.id);
+          if (window.haedokToast) window.haedokToast(text, { kind }); else toast(text);
+        }, li));
+        meta.appendChild(rep);
+      }
       li.append(bq, meta); feed.appendChild(li);
     });
   };

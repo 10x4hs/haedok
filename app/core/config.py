@@ -75,6 +75,10 @@ class Settings(BaseSettings):
     admin_emails: str = ""
     # 마일리지 화면(/mileage)과 리워드 관리(/admin/rewards). 끄면 입구가 숨고 주소는 404 (FEATURE_MILEAGE)
     feature_mileage: bool = True
+    # 개인정보 처리방침·이용약관(/privacy, /terms)에 공개하는 보호책임자와 문의 주소, DB 리전 표기
+    privacy_officer: str = "김예준"
+    contact_email: str = "1gmltjd0@gmail.com"
+    privacy_db_region: str = ""  # 예: "미국 동부(AWS us-east-1)". 비면 "확인 중"으로 보인다
 
     def admin_email_set(self) -> frozenset[str]:
         return frozenset(e.strip().lower() for e in self.admin_emails.split(",") if e.strip())
@@ -107,6 +111,9 @@ class Settings(BaseSettings):
     log_json: bool = True
     # CSP를 Report-Only로 내보낼지. 기본은 강제(false) — 문제를 살펴볼 때만 잠깐 true로 둔다
     csp_report_only: bool = False
+    # 매일 정리 작업(/internal/cron/purge, app/cron.py)의 비밀값. Vercel Cron이 'Bearer <값>'으로 보낸다.
+    # 비워 두면 그 주소는 404 — 운영에서는 16자 이상 무작위 영숫자로 채운다
+    cron_secret: str = ""
 
     # --- realtime ---
     # 친구 소식을 WebSocket으로 밀어 줄지(REALTIME_WS). 비워 두면 로컬·도커는 켜고 Vercel(VERCEL_ENV)은 끈다.

@@ -24,7 +24,7 @@ from app.core.config import Settings, get_settings
 from app.db.session import get_session
 from app.models import User
 from app.models_posts import ReadingPost
-from app.services import bookstore
+from app.services import bookstore, reports
 from app.services import feed as feed_svc
 from app.services import post_photos as photo_rules
 from app.services import posts as svc
@@ -560,16 +560,19 @@ async def report_comment(
     csrf: str = Form(""),
     reason: str = Form(""),
     session: AsyncSession = Depends(get_session),
+    client: httpx.AsyncClient = Depends(get_http_client),
     user: User = Depends(auth.require_user),
 ) -> RedirectResponse:
     auth.check_csrf(request, csrf)
     post = await _post(session, user, post_id)
     try:
-        await svc.report_comment(session, user, post, comment_id, reason)
+        created = await svc.report_comment(session, user, post, comment_id, reason)
     except svc.NotFound as e:
         raise HTTPException(404) from e
     except (svc.PostError, ratelimit.RateLimited) as e:
         return _to(f"/p/{post_id}", error=_err(e), anchor="#comments")
+    if created:
+        await reports.alert(session, client, "comment", str(request.base_url))
     return _to(f"/p/{post_id}", msg="댓글 신고를 받았어요. 운영자가 살펴볼게요", anchor="#comments")
 
 
@@ -652,15 +655,41 @@ async def report(
     csrf: str = Form(""),
     reason: str = Form(""),
     session: AsyncSession = Depends(get_session),
+    client: httpx.AsyncClient = Depends(get_http_client),
     user: User = Depends(auth.require_user),
 ) -> RedirectResponse:
     auth.check_csrf(request, csrf)
     post = await _post(session, user, post_id)
     try:
-        await svc.report(session, user, post, reason)
+        created = await svc.report(session, user, post, reason)
     except (svc.PostError, ratelimit.RateLimited) as e:
         return _to(f"/p/{post_id}", error=getattr(e, "message", None) or str(e))
+    if created:
+        await reports.alert(session, client, "post", str(request.base_url))
     return _to(f"/p/{post_id}", msg="신고를 받았어요. 운영자가 살펴볼게요")
+
+
+@router.post("/u/{user_id}/report")
+async def report_user(
+    request: Request,
+    user_id: int,
+    csrf: str = Form(""),
+    reason: str = Form(""),
+    session: AsyncSession = Depends(get_session),
+    client: httpx.AsyncClient = Depends(get_http_client),
+    user: User = Depends(auth.require_user),
+) -> RedirectResponse:
+    """프로필의 '이 사람 신고하기' — 차단한 사이거나 없는 사람이면 프로필처럼 404."""
+    auth.check_csrf(request, csrf)
+    try:
+        created = await reports.report_user(session, user, user_id, reason)
+    except reports.NotFound as e:
+        raise HTTPException(404, "사람을 찾을 수 없어요") from e
+    except (reports.ReportError, ratelimit.RateLimited) as e:
+        return _to(f"/u/{user_id}", error=_err(e), anchor="#report")
+    if created:
+        await reports.alert(session, client, "user", str(request.base_url))
+    return _to(f"/u/{user_id}", msg="신고를 받았어요. 운영자가 살펴볼게요")
 
 
 # ---------------------------------------------------------------- 프로필 · 피드
@@ -715,6 +744,7 @@ async def _profile(
         next_books=await recs_svc.row(session, user) if me and tab == "posts" else None,
         chat_on=settings.feature_chat,
         friends=await svc.share_targets(session, user.id) if tab == "feed" else [],
+        user_reasons=reports.USER_REASONS,
         **_notes(request),
     )
 

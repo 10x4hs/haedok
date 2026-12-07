@@ -354,3 +354,14 @@ def test_characters_with_non_list_value_does_not_crash():
 
     assert _r.parse_characters('{"characters": 5}', "영수가 왔다") == []
     assert _r.parse_characters('{"characters": true}', "영수가 왔다") == []
+
+
+async def test_sharing_a_note_at_the_reaction_limit_is_429_not_500(api, session_factory, fake_ai, sent, monkeypatch):
+    from app.services import social
+
+    c, book, h = await setup(api, session_factory, verified=5)
+    nid = await _note(c, book, h, chunk=1, anchor=1)
+    monkeypatch.setattr(social, "REACTION_LIMIT", 0)
+    r = await c.post(f"/api/v1/books/{book.id}/ai/notes/{nid}/share", headers=h)
+    assert r.status_code == 429 and "detail" in r.json()
+    await c.aclose()

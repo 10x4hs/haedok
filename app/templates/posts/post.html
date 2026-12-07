@@ -3,7 +3,7 @@
 {% set p = c.post %}
 {% set mine = p.author_id == user.id %}
 {% block title %}{{ p.book_title }} · {{ c.author.nickname }} — 偕讀 해독{% endblock %}
-{% block head_extra %}<link rel="stylesheet" href="/static/posts.css">{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ static_url('posts.css') }}">{% endblock %}
 {% block content_class %}wide{% endblock %}
 {% block heading %}<small><a href="/community">‹ 커뮤니티</a></small>게시물{% endblock %}
 {% block main %}
@@ -75,5 +75,5 @@
   {% endif %}
 </div>
 {{ send_sheet(friends, csrf) }}
-<script src="/static/posts.js" defer></script>
+<script src="{{ static_url('posts.js') }}" defer></script>
 {% endblock %}

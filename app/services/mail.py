@@ -54,7 +54,9 @@ async def send_signup_code(
 async def send_password_reset_code(
     client: httpx.AsyncClient, email: str, code: str, session: AsyncSession | None = None
 ) -> str | bool:
-    """비밀번호 재설정 코드를 보낸다. 가입 코드와 같은 전송 순서·기록·관리자 대신 받기를 쓴다."""
+    """비밀번호 재설정 코드를 보낸다. 가입 코드와 같은 전송 순서·기록을 쓴다.
+    관리자에게 대신 보내지는 않는다. 재설정 코드는 곧 그 계정이라,
+    사람 손을 거치면 계정을 넘겨받는 통로가 된다."""
     return await _send_code(
         client,
         email,
@@ -63,6 +65,7 @@ async def send_password_reset_code(
         kind="password_reset",
         what="비밀번호 재설정 코드",
         tail="비밀번호는 바뀌지 않아요.",
+        relay=False,
     )
 
 
@@ -75,6 +78,7 @@ async def _send_code(
     kind: str,
     what: str,
     tail: str = "",
+    relay: bool = True,
 ) -> str | bool:
     subject = f"[해독] {what} {code}"
     text = f"해독(偕讀) {what}는 {code} 이에요.\n10분 안에 입력해 주세요."
@@ -88,6 +92,8 @@ async def _send_code(
     await record(session, email, kind, attempts)
     if attempts[-1].ok:
         return SENT_USER
+    if not relay:
+        return False
     return await _relay_to_admin(client, email, code, session, kind=kind, what=what)
 
 

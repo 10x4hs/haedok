@@ -21,9 +21,11 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import legal
+from app.core import ratelimit
 from app.core.config import get_settings
 from app.db.session import get_session
-from app.models import PasswordReset, Room, SignupVerification, Team, User
+from app.models import MailLog, PasswordReset, Room, RoomMember, SignupVerification, Team, User
 from app.services import sample
 
 BCRYPT_COST = 12
@@ -53,12 +55,18 @@ def password_errors(password: str, confirm: str) -> dict[str, str]:
     return errors
 
 
+AGREE_MSG = "이용약관과 개인정보 처리방침에 동의해 주세요"
+AGE14_MSG = "만 14세 이상만 가입할 수 있어요"
+
+
 @dataclass
 class SignupForm:
     nickname: str
     email: str
     password: str
     password_confirm: str
+    agree: bool = False  # 이용약관·개인정보 처리방침 동의(필수)
+    age14: bool = False  # 만 14세 이상 확인(필수) — 개인정보 보호법 제22조의2
     errors: dict[str, str] = field(default_factory=dict)
 
     def validate(self) -> bool:
@@ -71,6 +79,10 @@ class SignupForm:
         elif sample.is_sample_email(self.email):  # 샘플 계정 도메인 — 누구도 가입할 수 없다
             self.errors["email"] = "이 주소로는 가입할 수 없어요"
         self.errors |= password_errors(self.password, self.password_confirm)
+        if not self.agree:
+            self.errors["agree"] = AGREE_MSG
+        if not self.age14:
+            self.errors["age14"] = AGE14_MSG
         return not self.errors
 
 
@@ -177,7 +189,12 @@ async def verify_signup(session: AsyncSession, email: str, code: str) -> tuple[U
         if left <= 0:
             return None, "코드를 너무 많이 틀렸어요. 새 코드를 받아 주세요"
         return None, f"코드가 맞지 않아요 (남은 기회 {left}번)"
-    user = User(nickname=pending.nickname, email=pending.email, password_hash=pending.password_hash)
+    # 두 체크(약관·처리방침 동의, 만 14세 이상)를 통과해야 대기 행이 생긴다. 여기서 동의를 남긴다
+    consent = {"version": legal.VERSION, "age14": True, "at": int(time.time())}
+    user = User(
+        nickname=pending.nickname, email=pending.email, password_hash=pending.password_hash,
+        settings={"consent": consent},
+    )
     session.add(user)
     await session.delete(pending)
     try:
@@ -260,6 +277,7 @@ async def finish_reset(session: AsyncSession, user: User, password: str) -> None
     """새 비밀번호로 바꾸고, 다른 기기의 쿠키를 모두 무효로 만든 뒤 대기를 지운다."""
     await set_password(session, user, password, commit=False)
     await session.execute(delete(PasswordReset).where(PasswordReset.email == user.email))
+    await ratelimit.clear_login_failures(session, user.email)  # 남이 채운 이메일 로그인 상한도 푼다
     await session.commit()
 
 
@@ -273,20 +291,69 @@ async def set_password(session: AsyncSession, user: User, password: str, commit:
         await session.commit()
 
 
+DEVICE_COOKIE = "hd_dev"  # 이 기기로 로그인한 적 있는 이메일의 서명 — 이메일 단위 로그인 상한을 건너뛴다
+DEVICE_MAX_AGE = 365 * 86400
+
+
+def device_token(email: str) -> str:
+    key = get_settings().secret_key.encode()
+    return hmac.new(key, f"device:{normalize_email(email)}".encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def known_device(request: Request, email: str) -> bool:
+    got = request.cookies.get(DEVICE_COOKIE, "")
+    return bool(got) and hmac.compare_digest(got, device_token(email))
+
+
+def remember_device(response, email: str) -> None:
+    s = get_settings()
+    response.set_cookie(
+        DEVICE_COOKIE, device_token(email), max_age=DEVICE_MAX_AGE, httponly=True, samesite="lax",
+        secure=s.cookie_secure,
+    )
+
+
 def bump_session_version(user: User) -> None:
     """이 사용자의 모든 기존 쿠키를 무효로 만든다. 지금 기기는 login()을 다시 불러 이어 간다."""
     user.session_version = (user.session_version or 0) + 1
 
 
-async def delete_account(session: AsyncSession, user: User) -> None:
-    """관리자 삭제(app/admin.py delete_user)와 같은 순서로 지운다.
-    rooms.owner_id · teams.created_by 는 CASCADE가 아니라 먼저 지우고, 나머지는 FK CASCADE."""
-    for room in await session.scalars(select(Room).where(Room.owner_id == user.id)):
-        await session.delete(room)
-    for team in await session.scalars(select(Team).where(Team.created_by == user.id)):
-        await session.delete(team)
-    await session.delete(user)
-    await session.commit()
+async def delete_account(session: AsyncSession, user: User) -> bool:
+    """계정과 그 흔적을 지운다 — 내 정보(app/web.py)와 관리자(app/admin.py) 삭제가 같이 쓴다.
+
+    - 내가 방장인 대결방은 가장 먼저 들어온 다른 멤버에게 넘긴다. 방을 지우면 다른 멤버의
+      방 채팅까지 CASCADE로 사라지므로, 남은 사람이 없을 때만 지운다.
+    - teams.created_by 는 CASCADE가 아니라 먼저 지운다(팀을 만드는 화면은 아직 없다).
+    - 사용자 FK가 없는 이메일 흔적: mail_logs · password_resets · signup_verifications · rate_limits 키.
+    - 나머지는 FK CASCADE. 제약에 걸리면 되돌리고 False를 돌려준다.
+    """
+    uid, email = user.id, user.email
+    try:
+        for room in (await session.scalars(select(Room).where(Room.owner_id == uid))).all():
+            heir = await session.scalar(
+                select(RoomMember.user_id)
+                .where(RoomMember.room_id == room.id, RoomMember.user_id != uid)
+                .order_by(RoomMember.joined_at, RoomMember.user_id)
+                .limit(1)
+            )
+            if heir is None:
+                await session.delete(room)
+            else:
+                room.owner_id = heir
+        for team in await session.scalars(select(Team).where(Team.created_by == uid)):
+            await session.delete(team)
+        if email:
+            await session.execute(delete(MailLog).where(MailLog.to_email == email))
+            await session.execute(delete(PasswordReset).where(PasswordReset.email == email))
+            await session.execute(delete(SignupVerification).where(SignupVerification.email == email))
+            await ratelimit.forget_email(session, email)
+        await session.flush()  # 방 넘기기를 사용자 삭제보다 먼저 반영한다
+        await session.delete(user)
+        await session.commit()
+    except IntegrityError:
+        await session.rollback()
+        return False
+    return True
 
 
 # 로그인 횟수 제한은 app/core/ratelimit.py(DB 고정창)가 맡는다 — 서버리스 인스턴스 사이에도 공유된다
