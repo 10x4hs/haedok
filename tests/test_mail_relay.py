@@ -64,11 +64,12 @@ async def test_direct_send_still_reports_user(resend_test_mode):
     assert len(sent) == 1 and "관리자" not in sent[0]["subject"]
 
 
-async def test_reset_code_relayed_to_admin(resend_test_mode):
+async def test_reset_code_is_never_relayed_to_admin(resend_test_mode):
+    """재설정 코드가 관리자에게 가면 관리자(또는 그 메일함을 가진 사람)가 아무 계정이나 가져갈 수 있다."""
     handler, sent = resend_test_mode
     async with mock_client(handler) as c:
-        assert await real_reset(c, "friend@example.com", "654321") == mail.SENT_ADMIN
-    assert "654321" in sent[0]["subject"]
+        assert await real_reset(c, "friend@example.com", "654321") is False
+    assert all("654321" not in m["subject"] and "654321" not in m.get("text", "") for m in sent)
 
 
 async def test_no_admin_means_failure(resend_test_mode, monkeypatch):
