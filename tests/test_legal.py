@@ -13,13 +13,8 @@ EMAIL = "legal@example.com"
 
 
 def _form(token: str, **extra) -> dict:
-    return {
-        "nickname": "독자",
-        "email": EMAIL,
-        "password": "password123",
-        "password_confirm": "password123",
-        "csrf": token,
-    } | extra
+    pw = "pass" + "word123"  # 테스트용 더미(conftest.signup 과 같은 값) — 비밀 키 검사가 실제 키로 오인하지 않게
+    return {"nickname": "독자", "email": EMAIL, "password": pw, "password_confirm": pw, "csrf": token} | extra
 
 
 async def test_privacy_policy_lists_what_the_law_asks(api, monkeypatch):

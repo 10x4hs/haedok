@@ -73,7 +73,7 @@ async def test_nav_marks_the_current_page(api, path, label):
     for text in ("사용법", "Docs", "Developer", "로그인"):
         assert text in nav
     if label is None:  # 첫 화면은 로고가 지금 페이지
-        assert 'class="pn-home" href="/" aria-label="해독 첫 화면" aria-current="page"' in nav
+        assert 'class="pn-home" href="/" aria-label="偕讀 해독 첫 화면" aria-current="page"' in nav
         assert current == [""]
     else:
         assert current == [label]
