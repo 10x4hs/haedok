@@ -18,7 +18,7 @@
     <h1>같은 책을<br>각자의 속도로<br><em>함께</em> 읽어요</h1>
     <p class="l-lede">고전 {{ total }}권을 처음부터 끝까지. 내 EPUB·PDF도 같은 리더로 넘겨 읽어요.</p>
   </section>
-  <link rel="stylesheet" href="/static/landing-books.css">
+  <link rel="stylesheet" href="{{ static_url('landing-books.css') }}">
   <div class="marquee sc-strip" role="group" aria-label="유명한 책들"><div class="marquee-track">
     {%- for b in showcase + showcase %}{% set dup = loop.index0 >= showcase|length %}
     {%- if b.readable %}<a class="sc-book" href="/open/{{ b.source }}/{{ b.id|urlencode }}" title="{{ b.title }} · {{ b.author }}"{% if dup %} aria-hidden="true" tabindex="-1"{% endif %}>
@@ -230,5 +230,5 @@
   </div>
   <div class="ios-arrow" aria-hidden="true">↓</div>
 </div>
-<script src="/static/install.js" defer></script>
+<script src="{{ static_url('install.js') }}" defer></script>
 {% endblock %}

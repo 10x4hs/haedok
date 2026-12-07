@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from app import admin, ai_rag, auth, intro, pwa, seo, web
+from app import admin, ai_rag, auth, cron, intro, pwa, seo, web
 from app import board as board_pages
 from app.ai_reader import router as ai_reader_router
 from app.ai_shop import router as ai_shop_router
@@ -26,7 +26,7 @@ from app.api import books, me, points, social
 from app.api import goals as goals_api
 from app.chat import ChatMenuDot
 from app.chat import router as chat_router
-from app.core import csp
+from app.core import assets, csp
 from app.core.config import Settings, get_settings
 from app.core.logging import request_id_var, setup_logging
 from app.db.session import get_session
@@ -113,6 +113,7 @@ app.add_middleware(
     https_only=_settings.cookie_secure,
 )
 app.add_middleware(auth.SessionCookieAge, cookie="session")
+app.add_middleware(assets.StaticCache)  # /static 캐시 헤더 · Set-Cookie 빼기 — 세션 미들웨어 바깥
 
 
 SECURITY_HEADERS = {
@@ -279,6 +280,8 @@ app.include_router(posts_router)
 app.include_router(ai_rag.router)
 app.include_router(ai_shop_router)
 app.include_router(ai_reader_router)
+app.include_router(cron.router)
+error_templates.env.globals["static_url"] = assets.static_url  # 오류 화면도 base.html을 그린다
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 
 

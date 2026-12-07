@@ -26,7 +26,6 @@ from app.models import (
     Room,
     RoomMember,
     SignupVerification,
-    Team,
     User,
 )
 from app.services import showcase
@@ -253,16 +252,8 @@ async def delete_user(
     if target is None:
         return _back("/admin/users", err="사용자를 찾을 수 없어요")
     label = target.email or target.nickname
-    # rooms.owner_id · teams.created_by 는 CASCADE가 아니라 먼저 지운다 (나머지는 FK CASCADE)
-    for room in await session.scalars(select(Room).where(Room.owner_id == user_id)):
-        await session.delete(room)
-    for team in await session.scalars(select(Team).where(Team.created_by == user_id)):
-        await session.delete(team)
-    await session.delete(target)
-    try:
-        await session.commit()
-    except IntegrityError:
-        await session.rollback()
+    # 내 정보의 탈퇴와 같은 함수 — 방 넘기기 · 이메일 흔적 지우기까지 같이 한다
+    if not await auth.delete_account(session, target):
         return _back("/admin/users", err=f"{label}에 연결된 데이터가 있어 지우지 못했어요")
     return _back("/admin/users", msg=f"{label} 계정을 지웠어요")
 
