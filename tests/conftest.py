@@ -74,7 +74,7 @@ async def signup(
             "nickname": nickname,
             "email": email,
             "password": "password123",
-            "password_confirm": "password123",
+            "password_confirm": "password123", "agree": "on", "age14": "on",
             "csrf": token,
         },
     )

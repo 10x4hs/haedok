@@ -94,7 +94,7 @@ async def test_nobody_can_sign_up_with_the_sample_domain(api):
                 "nickname": "가짜",
                 "email": sample_svc.email_for("me"),
                 "password": "password123",
-                "password_confirm": "password123",
+                "password_confirm": "password123", "agree": "on", "age14": "on",
                 "csrf": token,
             },
         )

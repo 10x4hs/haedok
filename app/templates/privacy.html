@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% from "_public.html" import public_head, public_nav, public_footer %}
+{% block title %}개인정보 처리방침 — 偕讀 해독{% endblock %}
+{% block description %}해독(偕讀)이 어떤 개인정보를 왜 처리하고, 얼마나 보관하고, 어디에 맡기는지 적은 문서예요.{% endblock %}
+{% block body_class %}landing pub{% endblock %}
+{% block head_extra %}{{ public_head() }}{% endblock %}
+
+{% block body %}
+{{ public_nav('privacy', signed_in) }}
+
+<main id="main" class="pub-wrap docs legal">
+    <header class="page-head">
+      <h1>개인정보 처리방침</h1>
+      <p>해독(偕讀, 이하 ‘해독’)은 개인정보 보호법에 따라 이용자의 개인정보를 이렇게 처리해요. 시행일 {{ legal.version }}.</p>
+    </header>
+    <nav class="toc" aria-labelledby="toc-h">
+      <h2 id="toc-h" class="toc-h">이 문서에서</h2>
+      <ol>
+        <li><a href="#purpose">처리 목적</a></li>
+        <li><a href="#items">처리하는 항목</a></li>
+        <li><a href="#keep">보유 기간과 파기</a></li>
+        <li><a href="#third">제3자 제공</a></li>
+        <li><a href="#transfer">처리 위탁과 국외 이전</a></li>
+        <li><a href="#child">만 14세 미만</a></li>
+        <li><a href="#rights">이용자의 권리</a></li>
+        <li><a href="#auto">자동으로 모이는 정보</a></li>
+        <li><a href="#safety">안전성 확보 조치</a></li>
+        <li><a href="#ai">AI 기능</a></li>
+        <li><a href="#officer">보호책임자와 문의</a></li>
+        <li><a href="#changes">바뀐 내용</a></li>
+      </ol>
+    </nav>
+
+    <section id="purpose" aria-labelledby="h-purpose">
+      <h2 id="h-purpose">처리 목적</h2>
+      <ul class="rules">
+        <li><b>회원 관리.</b> 가입과 본인 확인(이메일 인증), 로그인 유지, 비밀번호 재설정, 탈퇴 처리에 써요.</li>
+        <li><b>서비스 제공.</b> 읽은 쪽 인정, 스포일러 가드, 감상·게시물·댓글·채팅, 친구와 대결방, 하루 목표와 마일리지를 제공해요.</li>
+        <li><b>안전한 운영.</b> 반복 시도 막기, 신고 처리, 오류 확인과 장애 대응에 써요.</li>
+      </ul>
+      <p>광고, 마케팅, 다른 회사에 파는 일에는 쓰지 않아요. 이용자 행동을 추적하는 분석 도구도 쓰지 않아요.</p>
+    </section>
+
+    <section id="items" aria-labelledby="h-items">
+      <h2 id="h-items">처리하는 항목</h2>
+      <p>필수 항목은 서비스 이용 계약을 지키는 데 꼭 필요해서 처리해요(개인정보 보호법 제15조 제1항 제4호).</p>
+      <div class="tbl stackable">
+        <table>
+          <thead><tr><th scope="col">구분</th><th scope="col">항목</th><th scope="col">언제</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">필수</th><td data-label="항목">이메일 주소, 이름(닉네임), 비밀번호(일방향 암호화), 만 14세 이상 확인과 동의 시각</td><td data-label="언제">가입할 때</td></tr>
+            <tr><th scope="row">선택</th><td data-label="항목">프로필 사진, 소개 글</td><td data-label="언제">직접 올릴 때</td></tr>
+            <tr><th scope="row">이용 중 생기는 정보</th><td data-label="항목">서재와 읽은 쪽, 쪽마다 머문 시간과 시각, 감상·하이라이트, 게시물·사진·댓글, 1:1·방 채팅, 친구·차단 목록, 하루 목표, 마일리지 기록, 직접 올린 책 파일의 본문, 신고 내용</td><td data-label="언제">서비스를 쓸 때</td></tr>
+            <tr><th scope="row">자동으로 모이는 정보</th><td data-label="항목">접속 IP 주소(반복 시도 막기), 로그인 유지 쿠키, 오류 기록</td><td data-label="언제">접속할 때</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>올린 사진의 위치 정보(EXIF·GPS)는 서버가 저장하기 전에 지워요.</p>
+    </section>
+
+    <section id="keep" aria-labelledby="h-keep">
+      <h2 id="h-keep">보유 기간과 파기</h2>
+      <div class="tbl stackable">
+        <table>
+          <thead><tr><th scope="col">정보</th><th scope="col">보유 기간</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">계정과 이용 중 생긴 정보</th><td data-label="보유 기간">탈퇴할 때까지. 탈퇴하면 바로 지워요</td></tr>
+            <tr><th scope="row">인증을 마치지 않은 가입 신청, 비밀번호 재설정 요청</th><td data-label="보유 기간">코드가 만료되고 1일 안에 지워요</td></tr>
+            <tr><th scope="row">반복 시도 기록(이메일·IP 주소)</th><td data-label="보유 기간">시도 제한 시간이 끝나고 1일 안에 지워요</td></tr>
+            <tr><th scope="row">메일 발송 기록</th><td data-label="보유 기간">90일</td></tr>
+            <tr><th scope="row">지운 게시물·댓글·채팅의 원문</th><td data-label="보유 기간">신고 처리를 위해 30일 둔 뒤 지워요</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>파기는 데이터베이스에서 다시 살릴 수 없게 지우는 방식이에요. 데이터베이스의 복구 기록은 최대 6시간 남았다가 사라져요. 법령이 보관을 요구하는 정보는 따로 보관해요.</p>
+    </section>
+
+    <section id="third" aria-labelledby="h-third">
+      <h2 id="h-third">제3자 제공</h2>
+      <p>이용자의 개인정보를 다른 사람이나 회사에 제공하지 않아요. 법령에 근거가 있거나 수사기관이 법에 따른 절차로 요구하는 경우만 예외예요.</p>
+    </section>
+
+    <section id="transfer" aria-labelledby="h-transfer">
+      <h2 id="h-transfer">처리 위탁과 국외 이전</h2>
+      <p>해독은 아래 회사의 서버를 빌려 운영해요. 모두 국외에 있어서, 서비스를 이용하면 개인정보가 그 나라로 보내져요. 서비스 이용 계약을 지키는 데 꼭 필요한 위탁이라 이 방침에 공개해요(개인정보 보호법 제26조, 제28조의8 제1항 제3호).</p>
+      <div class="tbl stackable">
+        <table>
+          <thead><tr><th scope="col">받는 곳</th><th scope="col">나라</th><th scope="col">보내는 항목</th><th scope="col">목적</th><th scope="col">보유 기간</th><th scope="col">보내는 때와 방법</th></tr></thead>
+          <tbody>
+            {% for r in legal.recipients %}
+            <tr><th scope="row"><a href="{{ r.link }}" rel="noopener">{{ r.name }}</a></th><td data-label="나라">{{ r.country }}</td><td data-label="보내는 항목">{{ r.items }}</td><td data-label="목적">{{ r.purpose }}</td><td data-label="보유 기간">{{ r.keep }}</td><td data-label="보내는 때와 방법">{{ r.how }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p>국외 이전을 원하지 않으면 가입하지 않거나 탈퇴할 수 있어요. 다만 서버가 모두 국외에 있어서, 이전을 거부하면 해독을 이용할 수 없어요.</p>
+    </section>
+
+    <section id="child" aria-labelledby="h-child">
+      <h2 id="h-child">만 14세 미만</h2>
+      <p>해독은 만 14세 이상만 가입할 수 있어요. 가입할 때 만 14세 이상인지 확인받아요. 만 14세 미만이 가입한 것을 알게 되면 그 계정과 정보를 바로 지워요.</p>
+    </section>
+
+    <section id="rights" aria-labelledby="h-rights">
+      <h2 id="h-rights">이용자(정보주체)의 권리</h2>
+      <ul class="rules">
+        <li><b>직접 할 수 있어요.</b> 설정에서 이름과 프로필 사진을 바꾸고, 내 글과 사진을 지우고, 탈퇴할 수 있어요. 탈퇴하면 계정과 내 정보를 바로 지워요.</li>
+        <li><b>요청할 수 있어요.</b> 내 정보의 열람, 정정, 삭제, 처리 정지를 아래 문의 주소로 요청할 수 있어요. 10일 안에 처리하고 결과를 알려 드려요. 처리할 수 없으면 이유와 이의 제기 방법을 알려 드려요.</li>
+        <li><b>대리인도 돼요.</b> 법정대리인이나 위임을 받은 사람도 요청할 수 있어요. 이때 위임장을 받아요.</li>
+      </ul>
+    </section>
+
+    <section id="auto" aria-labelledby="h-auto">
+      <h2 id="h-auto">자동으로 모이는 정보</h2>
+      <ul class="rules">
+        <li><b>로그인 쿠키.</b> 로그인을 유지하는 쿠키 하나만 써요. 브라우저 설정에서 쿠키를 막으면 로그인할 수 없어요.</li>
+        <li><b>브라우저 저장소.</b> 이미 본 스토리 표시와, 빠르게 열기 위한 화면 캐시(서비스 워커)를 내 기기에만 저장해요.</li>
+        <li><b>바로 불러오는 외부 자원.</b> 글꼴(Google Fonts, jsDelivr), 화면 도구(unpkg), 책 표지(알라딘, 예스24, Open Library), 책 소개 영상(YouTube)은 브라우저가 그 서버에서 바로 받아요. 이때 그 서버에 접속 IP 주소와 브라우저 정보가 전해져요.</li>
+        <li><b>분석·광고 쿠키는 없어요.</b></li>
+      </ul>
+    </section>
+
+    <section id="safety" aria-labelledby="h-safety">
+      <h2 id="h-safety">안전성 확보 조치</h2>
+      <ul class="rules">
+        <li><b>비밀번호는 일방향 암호화.</b> bcrypt로 바꿔 저장해서 운영자도 원래 비밀번호를 알 수 없어요.</li>
+        <li><b>전송 구간 암호화.</b> 모든 연결은 HTTPS로만 받아요.</li>
+        <li><b>접근 제한.</b> 관리자 화면은 지정한 운영자만 열 수 있어요. 1:1 채팅은 신고된 메시지만 운영자가 확인해요.</li>
+        <li><b>반복 시도 막기.</b> 로그인과 인증 코드는 정해진 횟수를 넘으면 잠시 막아요.</li>
+        <li><b>오류 기록에서 개인정보 빼기.</b> 오류를 기록할 때 이메일, 인증 코드, 비밀번호를 지워요.</li>
+      </ul>
+    </section>
+
+    <section id="ai" aria-labelledby="h-ai">
+      <h2 id="h-ai">AI 기능</h2>
+      {% if legal.ai_on %}
+      <p>AI 서비스 제공자: {{ legal.ai_host }}. 책에게 물어보기, 서점 도우미, 독서 요약을 쓸 때 위 ‘처리 위탁과 국외 이전’ 표의 항목을 보내요.</p>
+      <ul class="rules">
+        <li><b>보내지 않는 것.</b> 이메일, 이름 같은 계정 정보와 다른 사람의 글은 보내지 않아요.</li>
+        <li><b>학습.</b> 해독은 이용자의 글로 AI를 학습시키지 않아요. 제공자도 API로 받은 내용을 기본적으로 학습에 쓰지 않아요.</li>
+        <li><b>민감한 정보는 넣지 마세요.</b> 질문에 건강, 주민등록번호 같은 정보를 적지 마세요.</li>
+        <li><b>자동 결정은 없어요.</b> AI의 답은 참고용이에요. AI가 이용자의 권리나 의무를 정하지 않아요.</li>
+      </ul>
+      {% else %}
+      <p>AI 기능은 지금 꺼져 있어요. AI에게 보내는 정보는 없어요. 켜기 전에 받는 곳과 보내는 항목을 이 방침에 먼저 적고 알려 드려요.</p>
+      {% endif %}
+    </section>
+
+    <section id="officer" aria-labelledby="h-officer">
+      <h2 id="h-officer">보호책임자와 문의</h2>
+      <ul class="rules">
+        <li><b>개인정보 보호책임자.</b> {{ legal.officer }}</li>
+        <li><b>문의·요청.</b> <a href="mailto:{{ legal.contact }}">{{ legal.contact }}</a></li>
+      </ul>
+      <p>개인정보 침해로 도움이 필요하면 아래 기관에 문의할 수 있어요: 개인정보침해신고센터(<a href="https://privacy.kisa.or.kr" rel="noopener">privacy.kisa.or.kr</a>, 국번 없이 118), 개인정보분쟁조정위원회(<a href="https://www.kopico.go.kr" rel="noopener">kopico.go.kr</a>, 1833-6972), 대검찰청(국번 없이 1301), 경찰청(<a href="https://ecrm.police.go.kr" rel="noopener">ecrm.police.go.kr</a>, 국번 없이 182).</p>
+    </section>
+
+    <section id="changes" aria-labelledby="h-changes">
+      <h2 id="h-changes">바뀐 내용</h2>
+      <p>이 방침을 바꾸면 시행 7일 전에 알려 드려요. 이용자에게 불리하게 바뀌면 30일 전에 알려 드려요.</p>
+      <ul class="rules">
+        {% for date, what in legal.changes %}<li><b>{{ date }}.</b> {{ what }}</li>{% endfor %}
+      </ul>
+    </section>
+</main>
+{{ public_footer() }}
+{% endblock %}

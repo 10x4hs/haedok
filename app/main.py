@@ -8,6 +8,8 @@ from pathlib import Path
 
 import httpx
 from fastapi import Depends, FastAPI, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -185,16 +187,46 @@ def _wants_html(request: Request) -> bool:
     return "text/html" in request.headers.get("accept", "") or "*/*" in request.headers.get("accept", "")
 
 
-def _error_page(request: Request, status: int) -> HTMLResponse:
+def _navigating(request: Request) -> bool:
+    """브라우저가 화면을 열려고 보낸 요청인가. fetch 기본값(*/*)은 빼서 스크립트는 지금처럼 JSON을 받는다."""
+    return not request.url.path.startswith("/api/") and "text/html" in request.headers.get("accept", "")
+
+
+# 화면 요청에서 난 4xx — 제목은 여기서, 설명은 오류에 담긴 한국어 문구(없으면 기본 문구)
+ERROR_TITLES = {
+    400: ("요청을 이해하지 못했어요", "입력한 내용을 확인하고 다시 시도해 주세요"),
+    403: ("이 요청은 처리할 수 없어요", "화면을 오래 열어 두었거나 권한이 없어요. 새로고침해 주세요"),
+    405: ("이 주소는 그렇게 열 수 없어요", "처음 화면에서 다시 시작해 주세요"),
+    413: ("파일이 너무 커요", "더 작은 파일로 다시 시도해 주세요"),
+    422: ("입력한 내용을 확인해 주세요", "빠졌거나 형식이 맞지 않는 칸이 있어요"),
+    429: ("잠시 뒤에 다시 해 주세요", "짧은 시간에 너무 많이 요청했어요"),
+}
+
+
+def _same_site_back(request: Request) -> str | None:
+    """돌아갈 곳: 같은 사이트의 이전 화면만."""
+    ref = request.headers.get("referer", "")
+    host = request.headers.get("host", "")
+    if ref and host and ref.split("/")[2:3] == [host] and not ref.endswith(request.url.path):
+        return ref
+    return None
+
+
+def _error_page(request: Request, status: int, message: str | None = None) -> HTMLResponse:
     from app.core import appearance
 
     ctx = {"look": appearance.resolve(None), "user": None, "csrf": "", "path": request.url.path}
+    name = f"errors/{status}.html" if status in (404, 500) else "errors/4xx.html"
+    if name == "errors/4xx.html":
+        heading, default = ERROR_TITLES.get(status, ERROR_TITLES[400])
+        back = _same_site_back(request)
+        ctx |= {"status": status, "heading": heading, "message": message or default, "back": back}
     ctx["request_id"] = request_id_var.get() or request.headers.get("x-vercel-id") or ""
     # 500 화면은 미들웨어 바깥(ServerErrorMiddleware)에서 그려지므로 nonce와 헤더를 여기서 직접 맞춘다
     nonce = getattr(request.state, "csp_nonce", None) or csp.new_nonce()
     token = csp.csp_nonce_var.set(nonce)
     try:
-        response = error_templates.TemplateResponse(request, f"errors/{status}.html", ctx, status_code=status)
+        response = error_templates.TemplateResponse(request, name, ctx, status_code=status)
     finally:
         csp.csp_nonce_var.reset(token)
     response.headers[CSP_HEADER] = csp.policy(nonce)
@@ -205,8 +237,20 @@ def _error_page(request: Request, status: int) -> HTMLResponse:
 async def http_error(request: Request, exc: StarletteHTTPException):
     if exc.status_code == 404 and _wants_html(request):
         return _error_page(request, 404)
+    if exc.status_code in ERROR_TITLES and _navigating(request):
+        # 앱이 던지는 오류 문구는 한국어 안내다. 영어 기본 문구(Not Found 등)는 화면에 내보내지 않는다
+        detail = exc.detail if isinstance(exc.detail, str) and not exc.detail.isascii() else None
+        return _error_page(request, exc.status_code, detail)
     headers = getattr(exc, "headers", None)
     return JSONResponse({"detail": exc.detail}, status_code=exc.status_code, headers=headers)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    """폼 칸이 빠진 화면 요청은 안내 화면, 나머지(API·fetch)는 FastAPI 기본 JSON."""
+    if _navigating(request):
+        return _error_page(request, 422)
+    return await request_validation_exception_handler(request, exc)
 
 
 @app.exception_handler(Exception)

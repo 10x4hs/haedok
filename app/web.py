@@ -326,12 +326,14 @@ async def signup(
     email: str = Form(""),
     password: str = Form(""),
     password_confirm: str = Form(""),
+    agree: bool = Form(False),
+    age14: bool = Form(False),
     csrf: str = Form(""),
     session: AsyncSession = Depends(get_session),
     http: httpx.AsyncClient = Depends(get_http_client),
 ) -> HTMLResponse | RedirectResponse:
     auth.check_csrf(request, csrf)
-    form = auth.SignupForm(nickname, email, password, password_confirm)
+    form = auth.SignupForm(nickname, email, password, password_confirm, agree=agree, age14=age14)
     if form.validate():
         try:
             await ratelimit.check_signup(session, form.email, ratelimit.client_ip(request))

@@ -94,7 +94,7 @@ async def test_verify_screen_says_code_went_to_admin(api, monkeypatch):
             "nickname": "친구",
             "email": "friend@example.com",
             "password": "password123",
-            "password_confirm": "password123",
+            "password_confirm": "password123", "agree": "on", "age14": "on",
             "csrf": token,
         }
         r = await c.post("/signup", data=form)

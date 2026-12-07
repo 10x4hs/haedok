@@ -21,6 +21,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import legal
 from app.core.config import get_settings
 from app.db.session import get_session
 from app.models import PasswordReset, Room, SignupVerification, Team, User
@@ -53,12 +54,18 @@ def password_errors(password: str, confirm: str) -> dict[str, str]:
     return errors
 
 
+AGREE_MSG = "이용약관과 개인정보 처리방침에 동의해 주세요"
+AGE14_MSG = "만 14세 이상만 가입할 수 있어요"
+
+
 @dataclass
 class SignupForm:
     nickname: str
     email: str
     password: str
     password_confirm: str
+    agree: bool = False  # 이용약관·개인정보 처리방침 동의(필수)
+    age14: bool = False  # 만 14세 이상 확인(필수) — 개인정보 보호법 제22조의2
     errors: dict[str, str] = field(default_factory=dict)
 
     def validate(self) -> bool:
@@ -71,6 +78,10 @@ class SignupForm:
         elif sample.is_sample_email(self.email):  # 샘플 계정 도메인 — 누구도 가입할 수 없다
             self.errors["email"] = "이 주소로는 가입할 수 없어요"
         self.errors |= password_errors(self.password, self.password_confirm)
+        if not self.agree:
+            self.errors["agree"] = AGREE_MSG
+        if not self.age14:
+            self.errors["age14"] = AGE14_MSG
         return not self.errors
 
 
@@ -177,7 +188,12 @@ async def verify_signup(session: AsyncSession, email: str, code: str) -> tuple[U
         if left <= 0:
             return None, "코드를 너무 많이 틀렸어요. 새 코드를 받아 주세요"
         return None, f"코드가 맞지 않아요 (남은 기회 {left}번)"
-    user = User(nickname=pending.nickname, email=pending.email, password_hash=pending.password_hash)
+    # 두 체크(약관·처리방침 동의, 만 14세 이상)를 통과해야 대기 행이 생긴다. 여기서 동의를 남긴다
+    consent = {"version": legal.VERSION, "age14": True, "at": int(time.time())}
+    user = User(
+        nickname=pending.nickname, email=pending.email, password_hash=pending.password_hash,
+        settings={"consent": consent},
+    )
     session.add(user)
     await session.delete(pending)
     try:
