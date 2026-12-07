@@ -40,6 +40,8 @@ async def test_landing_drops_the_demo_pill_and_keeps_every_cta(api):
     assert 'href="/signup"' in html and "무료로 시작하기" in html
     assert 'href="/login"' in html and "이미 계정이 있어요" in html
     assert 'data-install="ios"' in html and 'id="iosSheet"' in html
+    # 아이폰은 앱을 받는 게 아니라 홈 화면에 추가한다 — 버튼 이름도 그렇게
+    assert "iPhone에 추가" in html and "iOS 다운로드" not in html
     assert 'href="/static/haedok.apk"' in html and 'data-install="android"' in html
     assert 'href="/guide"' in html and 'href="/intro"' not in html
 
