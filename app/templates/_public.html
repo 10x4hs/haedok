@@ -3,8 +3,8 @@
 
 {# base.html의 head_extra 블록에 넣는다 — 공개 페이지에서만 읽는 스타일·스크립트 #}
 {% macro public_head() -%}
-<link rel="stylesheet" href="/static/public.css">
-<script src="/static/public.js" defer></script>
+<link rel="stylesheet" href="{{ static_url('public.css') }}">
+<script src="{{ static_url('public.js') }}" defer></script>
 {%- endmacro %}
 
 {# 위쪽 메뉴: 왼쪽 偕讀 로고, 가운데 유리 알약 세 개, 오른쪽 로그인. 지금 페이지는 aria-current로 표시 #}

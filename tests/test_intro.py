@@ -130,7 +130,7 @@ async def test_swagger_moved_off_docs(api):
 async def test_auth_pages_draw_the_cover_wall_from_local_covers(api, path):
     async with api(upstream) as c:
         html = (await c.get(path)).text
-    assert '<link rel="stylesheet" href="/static/auth.css">' in html
+    assert re.search(r'<link rel="stylesheet" href="/static/auth\.css\?v=[0-9a-f]+">', html)
     wall = html[html.index('<div class="aw">') : html.index('<i class="auth-glass">')]
     covers = re.findall(r'<img src="([^"]+)"', wall)
     assert covers and all(src.startswith("/static/covers/showcase/") for src in covers)

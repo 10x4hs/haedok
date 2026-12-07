@@ -16,15 +16,11 @@ from tests.test_api import upstream
 TEMPLATES = Path(__file__).parents[1] / "app" / "templates"
 LONG = "public, max-age=31536000, immutable"
 STATIC_REF = re.compile(r"""(?:src|href)=["'](/static/[^"'?]+\.(?:css|js))["']""")
-# 다른 작업이 동시에 고치는 파일(가입 화면 레이아웃 · 바닥글) — 버전 없이 남겨 둔다(캐시만 짧다)
-LEFT_ALONE = {"_auth.html", "_public.html"}
 
 
 def test_template_css_and_js_go_through_the_versioned_helper():
     plain = []
     for path in sorted(TEMPLATES.rglob("*.html")):
-        if path.name in LEFT_ALONE:
-            continue
         plain += [f"{path.relative_to(TEMPLATES)}: {m}" for m in STATIC_REF.findall(path.read_text())]
     assert plain == []
 
