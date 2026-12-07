@@ -802,7 +802,8 @@ async def set_notice(session: AsyncSession, me: User, room_id: int, text: str | 
     return thread.notice
 
 
-async def report(session: AsyncSession, me: User, message_id: int, reason: str | None) -> None:
+async def report(session: AsyncSession, me: User, message_id: int, reason: str | None) -> bool:
+    """새로 신고했으면 True(관리자 알림용), 이미 신고했던 메시지면 False."""
     m, _ = await _message_conv(session, me, message_id)
     if m.user_id == me.id:
         raise ChatError("내 메시지는 신고할 수 없어요")
@@ -810,11 +811,11 @@ async def report(session: AsyncSession, me: User, message_id: int, reason: str |
     exists = await session.scalar(
         select(ChatReport.id).where(ChatReport.message_id == m.id, ChatReport.reporter_id == me.id)
     )
-    if exists is None:
-        session.add(
-            ChatReport(message_id=m.id, reporter_id=me.id, reason=(reason or "").strip()[:200] or None)
-        )
-        await session.commit()
+    if exists is not None:
+        return False
+    session.add(ChatReport(message_id=m.id, reporter_id=me.id, reason=(reason or "").strip()[:200] or None))
+    await session.commit()
+    return True
 
 
 # ---------------------------------------------------------------- 목록 · 안 읽은 수

@@ -350,7 +350,8 @@ async def remove(session: AsyncSession, post: RecruitPost, user: User) -> None:
 # --- 신고 ---
 
 
-async def report(session: AsyncSession, post: RecruitPost, user: User, reason: str) -> None:
+async def report(session: AsyncSession, post: RecruitPost, user: User, reason: str) -> bool:
+    """새로 신고했으면 True(관리자 알림용), 이미 신고했던 글이면 False."""
     if post.author_id == user.id:
         raise BoardError("내 글은 신고할 수 없어요")
     if reason not in REASONS:
@@ -360,6 +361,8 @@ async def report(session: AsyncSession, post: RecruitPost, user: User, reason: s
         await session.commit()
     except IntegrityError:  # 같은 글을 두 번 신고하면 처음 것만 남긴다
         await session.rollback()
+        return False
+    return True
 
 
 async def reported(session: AsyncSession, limit: int = 50) -> list[dict]:
