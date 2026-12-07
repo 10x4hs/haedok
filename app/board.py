@@ -145,7 +145,9 @@ async def new_form(
     return await _new_page(request, session, user, {"book": book})
 
 
-async def _resolve_book(session: AsyncSession, sources: dict[str, BookSource], choice: str) -> Book | None:
+async def _resolve_book(
+    session: AsyncSession, sources: dict[str, BookSource], choice: str, user_id: int
+) -> Book | None:
     """폼의 책 값: b:<books.id> 또는 c:<source>:<external_id>(인기 고전 — 아직 없으면 가져온다)."""
     if choice.startswith("b:") and choice[2:].isdigit():
         return await session.get(Book, int(choice[2:]))
@@ -155,7 +157,7 @@ async def _resolve_book(session: AsyncSession, sources: dict[str, BookSource], c
         if src is None or source not in FULLTEXT_SOURCES or not external_id:
             return None
         try:
-            return await book_service.import_book(session, src, external_id)
+            return await book_service.import_for(session, src, external_id, user_id)  # 하루 가져오기 상한
         except (SourceError, httpx.HTTPError) as e:
             raise board_service.BoardError("책을 가져오지 못했어요. 잠시 뒤 다시 해 주세요") from e
     return None
@@ -180,7 +182,7 @@ async def create(
         if await board_service.open_count(session, user.id) >= board_service.MAX_OPEN_POSTS:
             # 책을 가져오기(외부 호출) 전에 먼저 막는다 — 같은 검사를 create_post가 한 번 더 한다
             raise board_service.BoardError(board_service.TOO_MANY_MSG)
-        chosen = await _resolve_book(session, sources, book)
+        chosen = await _resolve_book(session, sources, book, user.id)
         post = await board_service.create_post(session, user, chosen, pitch, pace, capacity)
     except ratelimit.RateLimited as e:
         return await _new_page(request, session, user, form, e.message, status_code=429)

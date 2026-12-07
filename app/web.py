@@ -519,7 +519,9 @@ async def login(
     if errors:
         return _login_page(request, errors=errors, **page)
     try:
-        await ratelimit.check_login(session, email, ratelimit.client_ip(request))
+        await ratelimit.check_login(
+            session, email, ratelimit.client_ip(request), known_device=auth.known_device(request, email)
+        )
     except ratelimit.RateLimited as e:
         return _login_page(request, alert=e.message, status_code=429, **page)
     user = await auth.authenticate(session, email, password)
@@ -527,7 +529,9 @@ async def login(
         await ratelimit.login_failed(session, email)
         return _login_page(request, errors={"password": "이메일 또는 비밀번호가 맞지 않아요"}, **page)
     auth.login(request, user, remember=bool(remember))
-    return RedirectResponse(_safe_next(next), status_code=303)
+    response = RedirectResponse(_safe_next(next), status_code=303)
+    auth.remember_device(response, user.email)
+    return response
 
 
 @router.post("/logout")

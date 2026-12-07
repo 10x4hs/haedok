@@ -126,3 +126,30 @@ async def test_error_pages_load_the_auth_styles(api):
     async with api(upstream) as c:
         html = (await c.get("/nope-404", headers={"accept": "text/html"})).text
     assert "/static/auth.css" in html
+
+
+async def test_consent_survives_saving_the_look(api, session_factory):
+    """화면 꾸미기를 저장해도 가입 동의 기록(개인정보 보호법상 증빙)은 남는다."""
+    from tests.conftest import signup
+
+    async with api(upstream) as c:
+        await signup(c, email=EMAIL)
+        token = await csrf_of(c, "/me")
+        r = await c.put("/api/v1/me/settings", json={"mode": "dark"}, headers={"X-CSRF-Token": token})
+        assert r.status_code == 200
+    async with session_factory() as s:
+        user = await s.scalar(select(User).where(User.email == EMAIL))
+    assert user.settings["consent"]["age14"] is True and user.settings["mode"] == "dark"
+
+
+async def test_rate_limited_page_keeps_retry_after(api, monkeypatch):
+    """화면 요청의 429 안내 화면에도 Retry-After가 남는다."""
+    from fastapi import HTTPException
+
+    from app import intro
+
+    monkeypatch.setattr(intro, "legal", type("L", (), {"context": staticmethod(lambda: (_ for _ in ()).throw(
+        HTTPException(429, "잠시 뒤에 다시 해 주세요", headers={"Retry-After": "42"})))}))
+    async with api(upstream) as c:
+        r = await c.get("/terms", headers={"accept": "text/html"})
+    assert r.status_code == 429 and r.headers.get("retry-after") == "42" and "text/html" in r.headers["content-type"]

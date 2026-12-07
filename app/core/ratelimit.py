@@ -107,9 +107,14 @@ def _login_email_key(email: str) -> str:
     return f"login-email:{email.strip().lower()}"
 
 
-async def check_login(session: AsyncSession, email: str, ip: str) -> None:
-    """이메일+IP 10분 10번(모든 시도) · 이메일 1시간 30번(틀린 시도만, login_failed가 센다)."""
+async def check_login(session: AsyncSession, email: str, ip: str, known_device: bool = False) -> None:
+    """이메일+IP 10분 10번(모든 시도) · 이메일 1시간 30번(틀린 시도만, login_failed가 센다).
+
+    전에 이 이메일로 로그인했던 기기(auth.known_device)는 이메일 상한을 건너뛴다. 남이 내 이메일로 일부러
+    틀려 상한을 채워도 내 기기는 막히지 않게 — OWASP Authentication Cheat Sheet의 기기 쿠키 방식."""
     await check(session, f"login:{email.strip().lower()}|{ip}", LOGIN_LIMIT, WINDOW_S, LOGIN_MSG)
+    if known_device:
+        return
     if await used(session, _login_email_key(email), LOGIN_EMAIL_WINDOW_S) >= LOGIN_EMAIL_LIMIT:
         now = _now()
         retry = int(LOGIN_EMAIL_WINDOW_S - (now % LOGIN_EMAIL_WINDOW_S)) or 1

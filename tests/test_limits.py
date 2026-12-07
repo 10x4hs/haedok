@@ -146,3 +146,22 @@ async def test_account_deletion_forgets_the_email_login_key(session_factory, ema
         await ratelimit.forget_email(s, EMAIL)
         await s.commit()
         assert (await s.scalars(select(ratelimit.rate_limits.c.key))).all() == []
+
+
+async def test_known_device_still_logs_in_when_someone_fills_the_email_cap(api, monkeypatch):
+    """남이 내 이메일로 일부러 틀려 상한을 채워도, 전에 로그인했던 내 기기는 들어올 수 있다(OWASP 기기 쿠키)."""
+    monkeypatch.setattr(ratelimit, "LOGIN_EMAIL_LIMIT", 2)
+    async with api(upstream) as me, api(upstream) as attacker:
+        await signup(me, email=EMAIL)
+        me.cookies.clear()
+        token = await csrf_of(me, "/login")
+        assert (await _login(me, token, "password123", "203.0.113.1")).status_code == 303  # 내 기기 기억
+        assert me.cookies.get(auth.DEVICE_COOKIE)
+        me.cookies.delete("session")  # 로그아웃한 것처럼: 기기 표시만 남는다
+        atk = await csrf_of(attacker, "/login")
+        for i in range(2):
+            await _login(attacker, atk, "wrongpass1", f"198.51.100.{i}")
+        blocked = await _login(attacker, atk, "password123", "198.51.100.9")
+        assert blocked.status_code == 429  # 처음 보는 기기는 막힌다
+        token = await csrf_of(me, "/login")
+        assert (await _login(me, token, "password123", "203.0.113.1")).status_code == 303

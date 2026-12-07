@@ -291,6 +291,28 @@ async def set_password(session: AsyncSession, user: User, password: str, commit:
         await session.commit()
 
 
+DEVICE_COOKIE = "hd_dev"  # 이 기기로 로그인한 적 있는 이메일의 서명 — 이메일 단위 로그인 상한을 건너뛴다
+DEVICE_MAX_AGE = 365 * 86400
+
+
+def device_token(email: str) -> str:
+    key = get_settings().secret_key.encode()
+    return hmac.new(key, f"device:{normalize_email(email)}".encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def known_device(request: Request, email: str) -> bool:
+    got = request.cookies.get(DEVICE_COOKIE, "")
+    return bool(got) and hmac.compare_digest(got, device_token(email))
+
+
+def remember_device(response, email: str) -> None:
+    s = get_settings()
+    response.set_cookie(
+        DEVICE_COOKIE, device_token(email), max_age=DEVICE_MAX_AGE, httponly=True, samesite="lax",
+        secure=s.cookie_secure,
+    )
+
+
 def bump_session_version(user: User) -> None:
     """이 사용자의 모든 기존 쿠키를 무효로 만든다. 지금 기기는 login()을 다시 불러 이어 간다."""
     user.session_version = (user.session_version or 0) + 1

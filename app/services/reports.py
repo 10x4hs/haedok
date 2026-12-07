@@ -8,6 +8,7 @@
 - 관리자 알림은 종류마다 10분에 한 통 — 무엇을 신고했는지(글·채팅 원문)는 싣지 않고 화면 주소만 보낸다.
 """
 
+import asyncio
 import datetime as dt
 import logging
 from html import escape
@@ -234,7 +235,8 @@ async def alert(session: AsyncSession, client: httpx.AsyncClient, kind: str, bas
         if not admins or kind not in ALERTS:
             return False
         # rate_limits 를 같이 쓴다: 이 창에서 두 번째부터는 보내지 않는다(서버리스 인스턴스끼리도 공유)
-        if await ratelimit.hit(session, f"report-alert:{kind}", 1, ratelimit.WINDOW_S) > 1:
+        key = f"report-alert:{kind}"
+        if await ratelimit.hit(session, key, 1, ratelimit.WINDOW_S) > 1:
             return False
         label, path = ALERTS[kind]
         url = get_settings().public_base(base) + path
@@ -249,9 +251,15 @@ async def alert(session: AsyncSession, client: httpx.AsyncClient, kind: str, bas
             f'<p><a href="{escape(url)}">관리자 화면에서 확인하기</a></p>'
             "<p>10분 동안 들어오는 같은 종류의 신고는 이 메일 한 통으로 알려요.</p></div>"
         )
-        for admin in admins:
-            attempts = await mail.deliver(client, admin, subject, text, html)
+        # 관리자 여러 명에게 동시에 보낸다 — 신고 응답이 메일 서버를 사람 수만큼 기다리지 않게
+        results = await asyncio.gather(*(mail.deliver(client, a, subject, text, html) for a in admins))
+        for admin, attempts in zip(admins, results, strict=True):
             await mail.record(session, admin, "report_alert", attempts)
+        if not any(attempts[-1].ok for attempts in results):
+            # 아무에게도 못 보냈으면 이 창의 카운트를 지워, 다음 신고가 다시 알림을 시도하게 한다
+            await session.execute(delete(ratelimit.rate_limits).where(ratelimit.rate_limits.c.key == key))
+            await session.commit()
+            return False
         return True
     except Exception:  # 알림이 신고를 깨뜨리면 안 된다
         log.exception("신고 알림 메일 실패 (%s)", kind)

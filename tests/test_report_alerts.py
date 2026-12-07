@@ -141,3 +141,21 @@ async def test_new_kinds_alert_with_reports_link(api, sent, window, session_fact
     to_admin = [x for x in sent if x[0] == ADMIN]
     assert len(to_admin) == 1 and "사용자" in to_admin[0][1] and "/admin/reports" in to_admin[0][2]
     assert "나래" not in "".join(to_admin[0])  # 누구를 신고했는지도 싣지 않는다
+
+
+async def test_failed_alert_does_not_silence_the_window(trio, monkeypatch, window):  # noqa: F811
+    """첫 알림이 모든 수단에서 실패하면, 같은 10분 안의 다음 신고가 다시 알림을 시도한다."""
+    calls = []
+
+    async def flaky(client, to, *args, **kwargs):
+        calls.append(to)
+        return [mail.Attempt("log", len(calls) > 1)]  # 첫 번째만 실패
+
+    monkeypatch.setattr(mail, "deliver", flaky)
+    monkeypatch.setattr(get_settings(), "admin_emails", ADMIN)
+    h, m, room = trio["h"], trio["m"], trio["room"]
+    url = f"/api/v1/chat/room/{room}/messages"
+    ids = [(await post(h, url, text=f"말 {i}", mode="chat")).json()["id"] for i in range(3)]
+    for mid in ids:
+        await post(m, f"/api/v1/chat/messages/{mid}/report")
+    assert calls == [ADMIN, ADMIN]  # 실패 한 번 → 다시 시도해 성공 → 그 뒤로는 조용히

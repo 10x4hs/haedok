@@ -213,7 +213,9 @@ def _same_site_back(request: Request) -> str | None:
     return None
 
 
-def _error_page(request: Request, status: int, message: str | None = None) -> HTMLResponse:
+def _error_page(
+    request: Request, status: int, message: str | None = None, headers: dict | None = None
+) -> HTMLResponse:
     from app.core import appearance
 
     ctx = {"look": appearance.resolve(None), "user": None, "csrf": "", "path": request.url.path}
@@ -231,6 +233,8 @@ def _error_page(request: Request, status: int, message: str | None = None) -> HT
     finally:
         csp.csp_nonce_var.reset(token)
     response.headers[CSP_HEADER] = csp.policy(nonce)
+    for key, value in (headers or {}).items():  # Retry-After(429) · Allow(405)
+        response.headers[key] = value
     return response
 
 
@@ -241,7 +245,7 @@ async def http_error(request: Request, exc: StarletteHTTPException):
     if exc.status_code in ERROR_TITLES and _navigating(request):
         # 앱이 던지는 오류 문구는 한국어 안내다. 영어 기본 문구(Not Found 등)는 화면에 내보내지 않는다
         detail = exc.detail if isinstance(exc.detail, str) and not exc.detail.isascii() else None
-        return _error_page(request, exc.status_code, detail)
+        return _error_page(request, exc.status_code, detail, getattr(exc, "headers", None))
     headers = getattr(exc, "headers", None)
     return JSONResponse({"detail": exc.detail}, status_code=exc.status_code, headers=headers)
 
