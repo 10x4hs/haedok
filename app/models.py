@@ -18,6 +18,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    false,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -252,6 +253,19 @@ class RoomMember(Base):
     joined_at: Mapped[datetime] = _now()
 
 
+class RoomBan(Base):
+    """방장이 내보낸 사람 — 같은 방에는 초대 코드로도 모집 글로도 다시 들어오지 못한다.
+
+    스스로 나간 사람은 여기 적지 않는다(언제든 다시 들어올 수 있다).
+    """
+
+    __tablename__ = "room_bans"
+
+    room_id: Mapped[int] = mapped_column(ForeignKey("rooms.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    created_at: Mapped[datetime] = _now()
+
+
 class RacePresence(Base):
     """대결방에서 누가 지금 몇 쪽을 펼쳐 두었는지 — 리더가 몇 초마다 심장박동을 보낸다."""
 
@@ -288,6 +302,30 @@ class Reaction(Base):
     anchor: Mapped[int] = mapped_column(SmallInteger, default=0)  # 청크 내 문단 번호
     kind: Mapped[ReactionKind] = mapped_column(_enum(ReactionKind))
     body: Mapped[str] = mapped_column(String(280))
+    created_at: Mapped[datetime] = _now()
+
+
+class Report(Base):
+    """한 줄 반응 · 대결방 공유 문장 · 사용자 신고 — 관리자 화면(/admin/reports)에서 본다.
+
+    한 사람이 한 대상에 한 번. 관리자가 반응·문장을 지우면 원래 행이 사라지므로, 신고할 때의 글을
+    excerpt 에 옮겨 둔다(처리 기록). 사용자 신고는 그때의 닉네임을 적는다.
+    """
+
+    __tablename__ = "reports"
+    __table_args__ = (
+        UniqueConstraint("kind", "target_id", "reporter_id", name="uq_reports_kind_target_reporter"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(10))  # reaction | quote | user
+    target_id: Mapped[int] = mapped_column(Integer)  # reactions.id · race_quotes.id · users.id
+    # 신고당한 사람(글쓴이, 또는 그 사용자) — 관리자가 프로필을 연다
+    target_user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    reporter_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    reason: Mapped[str] = mapped_column(String(20))
+    excerpt: Mapped[str] = mapped_column(String(280))
+    resolved: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     created_at: Mapped[datetime] = _now()
 
 

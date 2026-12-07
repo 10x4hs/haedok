@@ -11,7 +11,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import admin, auth
-from app.api.deps import get_sources
+from app.api.deps import get_http_client, get_sources
 from app.core import ratelimit
 from app.core.config import get_settings
 from app.db.session import get_session
@@ -19,6 +19,7 @@ from app.models import Book, Shelf, User
 from app.models_board import RecruitPost
 from app.services import board as board_service
 from app.services import books as book_service
+from app.services import reports
 from app.services.search import FULLTEXT_SOURCES
 from app.sources.base import BookSource, SourceError
 from app.web import _render, popular
@@ -282,6 +283,7 @@ async def report(
     reason: str = Form(""),
     csrf: str = Form(""),
     session: AsyncSession = Depends(get_session),
+    client: httpx.AsyncClient = Depends(get_http_client),
     user: User = Depends(auth.require_user),
 ) -> RedirectResponse:
     auth.check_csrf(request, csrf)
@@ -293,9 +295,11 @@ async def report(
         return _to(f"/together/{post_id}", error=e.message)
     post = await _post_or_404(session, post_id)
     try:
-        await board_service.report(session, post, user, reason)
+        created = await board_service.report(session, post, user, reason)
     except board_service.BoardError as e:
         return _to(f"/together/{post_id}", error=str(e))
+    if created:
+        await reports.alert(session, client, "recruit", str(request.base_url))
     return _to(f"/together/{post_id}", msg="신고를 받았어요. 운영자가 살펴볼게요")
 
 

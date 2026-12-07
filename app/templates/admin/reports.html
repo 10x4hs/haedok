@@ -1,0 +1,33 @@
+{% extends "admin/_layout.html" %}
+{% block admin_title %}반응·문장·사람 신고{% endblock %}
+{% block admin %}
+<section class="row">
+  <div class="row-h"><h2>한 줄 반응 · 공유 문장 · 사용자 신고</h2><span class="mono muted">{{ rows|length }}</span></div>
+  <p class="muted small">신고할 때의 글을 보여 줘요(지운 뒤에도 남아요). ‘지우기’는 그 반응·문장을 모두에게서 지우고, ‘처리함’은 그대로 두고 처리 표시만 해요. 계정을 지우려면 ‘계정’에서 사용자 화면으로 가요.</p>
+  {% if not rows %}<p class="muted">아직 들어온 신고가 없어요</p>{% endif %}
+  <ul class="admin-list admin-reports">
+  {% for r in rows %}
+    <li>
+      <div>
+        <b>{% if r.kind == 'user' %}{{ r.excerpt }}{% else %}“{{ r.excerpt }}”{% endif %}{% if r.gone and r.kind != 'user' %} <em class="tag">지워짐</em>{% elif r.resolved %} <em class="tag">처리함</em>{% else %} <em class="tag bad">확인 필요</em>{% endif %}</b>
+        <span>{{ r.label }}{% if r.where %} · {{ r.where }}{% endif %} · {{ '대상' if r.kind == 'user' else '쓴 사람' }} {{ r.nickname }} · 신고 {{ r.reports }}건({% for k, n in r.reasons.items() %}{{ k }} {{ n }}{{ ', ' if not loop.last }}{% endfor %}) · 마지막 {{ r.last|fmt_dt }}</span>
+        <span class="admin-links">
+          <a class="pill" href="/u/{{ r.user_id }}">프로필</a>
+          {% if r.email %}<a class="pill" href="/admin/users?q={{ r.email|urlencode }}">계정</a>{% endif %}
+          {% if not r.resolved %}
+          {% if r.kind != 'user' and not r.gone %}<form method="post" action="/admin/reports/{{ r.kind }}/{{ r.target_id }}/delete" data-confirm="이 {{ r.label }}을(를) 모두에게서 지울까요? 되돌릴 수 없어요."><input type="hidden" name="csrf" value="{{ csrf }}"><button class="pill danger">지우기</button></form>{% endif %}
+          <form method="post" action="/admin/reports/{{ r.kind }}/{{ r.target_id }}/resolve"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="pill">처리함</button></form>
+          {% endif %}
+        </span>
+      </div>
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+<script nonce="{{ csp_nonce }}">
+  // 지우기 전에 한 번 더 묻는다(CSP가 인라인 이벤트 속성을 막아 여기서 붙인다)
+  document.querySelectorAll('form[data-confirm]').forEach(f => f.addEventListener('submit', e => {
+    if (!confirm(f.dataset.confirm)) e.preventDefault();
+  }));
+</script>
+{% endblock %}

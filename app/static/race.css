@@ -99,3 +99,23 @@
 .quote-feed blockquote{margin:0 0 6px;font-size:15px;line-height:1.6}
 .quote-feed .sealed blockquote{filter:blur(5px);user-select:none}
 .quote-feed .meta{font-size:12px;color:var(--dim)}
+.quote-feed .meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+
+/* ---------- 알림 줄 · 멤버 관리(방장) · 나가기(멤버) ---------- */
+.rc-flash{margin:16px 0 0}
+.rc-confirm>summary{list-style:none;cursor:pointer}
+.rc-confirm>summary::-webkit-details-marker{display:none}
+.rc-confirm form{display:grid;gap:10px;margin-top:10px}
+.rc-confirm form p{margin:0}
+.btn.rc-danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.rc-people-list{list-style:none;margin:0;padding:0;display:grid}
+.rc-people-list li{position:relative;padding:10px 0;border-bottom:1px solid var(--glass-line)}
+.rc-people-list li:last-child{border-bottom:0}
+/* 이름 줄 오른쪽에 '내보내기'를 붙이고, 펼치면 확인 칸이 이름 아래 한 줄을 다 쓴다 */
+.rc-person{display:flex;align-items:center;gap:10px;min-height:44px;padding-right:104px;min-width:0}
+.rc-person b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-people-list .rc-confirm>summary{position:absolute;top:14px;right:0;display:inline-flex;align-items:center;height:36px;padding:0 14px;
+  border-radius:999px;border:1px solid var(--glass-line);font-size:13px;color:var(--dim)}
+.rc-people-list .rc-confirm[open]>summary{color:var(--text);border-color:var(--text)}
+.rc-people-list .rc-confirm>summary:hover{color:var(--bad);border-color:var(--bad)}
+.rc-leave{margin-top:4px}

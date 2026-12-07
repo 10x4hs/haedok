@@ -1,4 +1,4 @@
-"""관리자 화면(/admin) — 현황(+ 샘플 독자 넣기 · 지우기) · 사용자 · 대결방 · 메일.
+"""관리자 화면(/admin) — 현황(+ 샘플 독자 넣기 · 지우기) · 사용자 · 대결방 · 메일 · 반응·문장·사람 신고.
 
 ADMIN_EMAILS에 적힌 이메일로 로그인한 사람만 연다. 그 밖의 모든 요청(비로그인·일반 사용자)은
 404로 답해 이 화면이 있다는 사실 자체를 드러내지 않는다. 역할 칼럼은 두지 않는다.
@@ -28,12 +28,18 @@ from app.models import (
     SignupVerification,
     User,
 )
-from app.services import showcase
+from app.services import reports, showcase
 from app.web import _render, templates
 
 router = APIRouter(prefix="/admin", include_in_schema=False)
 
-NAV = [("/admin", "현황"), ("/admin/users", "사용자"), ("/admin/rooms", "대결방"), ("/admin/mail", "메일")]
+NAV = [
+    ("/admin", "현황"),
+    ("/admin/users", "사용자"),
+    ("/admin/rooms", "대결방"),
+    ("/admin/mail", "메일"),
+    ("/admin/reports", "반응·문장·사람 신고"),
+]
 RECENT_MAIL = 100
 SAMPLE_BUDGET_S = 35  # 샘플 넣기 한 번에 쓰는 시간(Vercel 요청 제한 60초 안)
 PAGE = 50
@@ -309,6 +315,38 @@ async def rooms(
         )
     ).all()
     return _page(request, user, "rooms", rows=rows, by_source=by_source, uploads=uploads)
+
+
+# --- 신고: 한 줄 반응 · 공유 문장 · 사용자 (게시물 · 채팅 · 모집 글은 각자의 신고 화면) ---
+
+
+@router.get("/reports", response_class=HTMLResponse)
+async def report_list(
+    request: Request,
+    session: AsyncSession = Depends(get_session),
+    user: User = Depends(require_admin),
+) -> HTMLResponse:
+    return _page(request, user, "reports", rows=await reports.reported(session))
+
+
+@router.post("/reports/{kind}/{target_id}/{action}")
+async def report_action(
+    kind: str,
+    target_id: int,
+    action: str,
+    request: Request,
+    csrf: str = Form(""),
+    session: AsyncSession = Depends(get_session),
+    user: User = Depends(require_admin),
+) -> RedirectResponse:
+    """delete: 반응 · 문장을 지운다 · resolve: 처리 표시만.
+
+    사용자는 여기서 지우지 않는다(계정 삭제는 /admin/users)."""
+    auth.check_csrf(request, csrf)
+    if kind not in reports.KINDS or not await reports.admin_act(session, kind, target_id, action):
+        raise HTTPException(404)
+    done = {"reaction": "반응을 지웠어요", "quote": "문장을 지웠어요"}.get(kind, "처리했어요")
+    return _back("/admin/reports", msg=done if action == "delete" else "처리했어요")
 
 
 # --- 메일 ---
