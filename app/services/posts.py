@@ -604,7 +604,8 @@ async def toggle_comment_like(
 
 async def report_comment(
     session: AsyncSession, user: User, post: ReadingPost, comment_id: int, reason: str
-) -> None:
+) -> bool:
+    """새로 신고했으면 True(관리자 알림용), 이미 신고했던 댓글이면 False."""
     c = await _live_comment(session, user.id, post, comment_id)
     if c.user_id == user.id:
         raise PostError("내 댓글은 신고할 수 없어요")
@@ -616,6 +617,8 @@ async def report_comment(
         await session.commit()
     except IntegrityError:  # 같은 댓글을 두 번 신고하면 처음 것만 남긴다
         await session.rollback()
+        return False
+    return True
 
 
 async def delete_comment(session: AsyncSession, user: User, post: ReadingPost, comment_id: int) -> None:
@@ -693,7 +696,8 @@ async def set_bio(session: AsyncSession, user: User, text: str) -> str:
     return bio
 
 
-async def report(session: AsyncSession, user: User, post: ReadingPost, reason: str) -> None:
+async def report(session: AsyncSession, user: User, post: ReadingPost, reason: str) -> bool:
+    """새로 신고했으면 True(관리자 알림용), 이미 신고했던 게시물이면 False."""
     if post.author_id == user.id:
         raise PostError("내 게시물은 신고할 수 없어요")
     if reason not in REASONS:
@@ -704,6 +708,8 @@ async def report(session: AsyncSession, user: User, post: ReadingPost, reason: s
         await session.commit()
     except IntegrityError:  # 같은 게시물을 두 번 신고하면 처음 것만 남긴다
         await session.rollback()
+        return False
+    return True
 
 
 # ---------------------------------------------------------------- 읽기

@@ -1,14 +1,18 @@
+import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.deps import get_http_client
 from app.auth import check_csrf, require_api_user, user_of_session
+from app.core import ratelimit
 from app.core.config import get_settings
 from app.db.session import get_session
 from app.models import Book, Room, User
 from app.realtime import broker
 from app.services import books as book_service
-from app.services import points, social
+from app.services import points, reports, social
 from app.services import races as race_service
 
 
@@ -96,6 +100,46 @@ async def delete_reaction(
         raise HTTPException(404, "reaction not found")  # 남의 반응도 같은 응답 — 있는지조차 알리지 않는다
     others = await social.circle(session, user.id, book.id) - {user.id}
     await broker.publish(book.id, others, {"type": "reaction.removed", "chunk": removed.chunk_index})
+
+
+class ReportIn(BaseModel):
+    reason: str = ""
+
+
+async def _report(request: Request, session: AsyncSession, client: httpx.AsyncClient, kind: str, filing):
+    """반응 · 문장 신고의 공통 응답 — 볼 수 없는 것은 404, 규칙 위반은 422, 너무 잦으면 429.
+
+    새로 들어온 신고면 관리자에게 알린다(실패해도 신고는 성공)."""
+    try:
+        created = await filing
+    except reports.NotFound as e:
+        raise HTTPException(404, "not found") from e
+    except reports.ReportError as e:
+        raise HTTPException(422, str(e)) from e
+    except ratelimit.RateLimited as e:
+        return JSONResponse(
+            {"detail": e.message}, status_code=429, headers={"Retry-After": str(e.retry_after)}
+        )
+    if created:
+        await reports.alert(session, client, kind, str(request.base_url))
+    return {"ok": True}
+
+
+@router.post("/books/{book_id}/reactions/{reaction_id}/report", status_code=201)
+async def report_reaction(
+    book_id: int,
+    reaction_id: int,
+    body: ReportIn,
+    request: Request,
+    x_csrf_token: str | None = Header(None),
+    session: AsyncSession = Depends(get_session),
+    client: httpx.AsyncClient = Depends(get_http_client),
+    user: User = Depends(require_api_user),
+):
+    check_csrf(request, x_csrf_token)
+    book = await _readable(session, book_id, user)
+    filing = reports.report_reaction(session, user, book, reaction_id, body.reason)
+    return await _report(request, session, client, "reaction", filing)
 
 
 @router.get("/books/{book_id}/social")
@@ -228,6 +272,23 @@ async def post_quote(
         raise HTTPException(422, str(e)) from e
     await points.award_quote(session, user.id, q.id)
     return {"id": q.id, "chunk": q.chunk_index, "text": q.body}
+
+
+@router.post("/races/{room_id}/quotes/{quote_id}/report", status_code=201)
+async def report_quote(
+    room_id: int,
+    quote_id: int,
+    body: ReportIn,
+    request: Request,
+    x_csrf_token: str | None = Header(None),
+    session: AsyncSession = Depends(get_session),
+    client: httpx.AsyncClient = Depends(get_http_client),
+    user: User = Depends(require_api_user),
+):
+    check_csrf(request, x_csrf_token)
+    room = await _race_of(session, room_id, user)
+    filing = reports.report_quote(session, user, room, quote_id, body.reason)
+    return await _report(request, session, client, "quote", filing)
 
 
 @router.websocket("/ws/books/{book_id}")

@@ -1026,6 +1026,9 @@ html:root[data-bg-tone="light"]{
 .admin-list b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .admin-list span{font-size:13px;color:var(--dim);overflow-wrap:anywhere}
 .admin-actions{display:flex;gap:6px;flex:none}
+/* 반응·문장·사람 신고: 글이 길 수 있어 두 줄까지 보이고, 버튼은 글 아래 한 줄(좁은 화면에서는 줄을 바꾼다) */
+.admin-reports b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.admin-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .admin .pill{height:32px;padding:0 14px;font-size:13px}
 .admin .pill.danger{color:var(--bad)}
 .tag{display:inline-block;vertical-align:middle;font:500 11px var(--f-mono);letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:var(--sunken);color:var(--dim);font-style:normal}
