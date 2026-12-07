@@ -1,0 +1,78 @@
+name: Backup
+
+# 운영 DB를 매일 pg_dump로 떠서 age로 암호화해 Actions 산출물로 남긴다 — docs/launch/backup.md
+# 공개 저장소라 산출물과 로그를 다른 사람도 볼 수 있다. 그래서 평문 덤프는 디스크·로그·산출물 어디에도
+# 두지 않는다(scripts/backup_db.sh가 pg_dump 출력을 곧바로 age로 암호화한다). 복호화 키는 저장소에 없다.
+#
+# 설정(Settings → Secrets and variables → Actions)
+#   secret   BACKUP_DATABASE_URL   Neon 직접 연결 주소(-pooler 없는 것). 읽기 전용 역할을 권한다
+#   variable BACKUP_AGE_RECIPIENT  age 공개 키(age1…). 여러 개면 쉼표로
+#   variable BACKUP_PG_MAJOR       Neon 프로젝트의 Postgres 메이저 버전(기본 17). 복원도 같은 버전으로
+#   variable BACKUP_RETENTION_DAYS 산출물 보관 일수(기본 7)
+# 둘 중 하나라도 없으면 실패하지 않고 건너뛴다(포크·설정 전).
+
+on:
+  schedule:
+    - cron: "30 18 * * *" # 매일 03:30 KST — 정리 작업(vercel.json crons, 18:00 UTC) 뒤
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PG_MAJOR: ${{ vars.BACKUP_PG_MAJOR || '17' }}
+    steps:
+      - name: 설정 확인
+        id: cfg
+        env:
+          DB_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$RECIPIENT" ]; then
+            echo "::notice title=백업 건너뜀::BACKUP_DATABASE_URL(secret)과 BACKUP_AGE_RECIPIENT(variable)를 둘 다 넣어야 백업해요"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.run == 'true'
+
+      - name: pg_dump · age 설치
+        if: steps.cfg.outputs.run == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common age
+          # PostgreSQL 공식 apt 저장소(https://www.postgresql.org/download/linux/ubuntu/) — 서버와 같은 메이저 버전의 클라이언트
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq "postgresql-client-${PG_MAJOR}"
+          "/usr/lib/postgresql/${PG_MAJOR}/bin/pg_dump" --version
+          age --version
+
+      - name: 덤프 + 암호화
+        if: steps.cfg.outputs.run == 'true'
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: |
+          mkdir -p backup
+          PG_DUMP="/usr/lib/postgresql/${PG_MAJOR}/bin/pg_dump" OUT_DIR=backup bash scripts/backup_db.sh
+          ls -l backup
+
+      - name: 암호화된 파일만 올리기
+        if: steps.cfg.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: haedok-db-${{ github.run_id }}
+          path: backup/*.dump.age
+          if-no-files-found: error
+          retention-days: ${{ vars.BACKUP_RETENTION_DAYS || 7 }}
+          compression-level: 0 # 이미 압축·암호화돼 있다
