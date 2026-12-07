@@ -99,6 +99,7 @@
 .quote-feed blockquote{margin:0 0 6px;font-size:15px;line-height:1.6}
 .quote-feed .sealed blockquote{filter:blur(5px);user-select:none}
 .quote-feed .meta{font-size:12px;color:var(--dim)}
+.quote-feed .meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 
 /* ---------- 알림 줄 · 멤버 관리(방장) · 나가기(멤버) ---------- */
 .rc-flash{margin:16px 0 0}

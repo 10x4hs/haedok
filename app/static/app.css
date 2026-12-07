@@ -720,6 +720,16 @@ body.landing .fx{filter:none!important}
 .react-list li>div{flex:1;min-width:0}
 .r-del{flex:none;align-self:center;height:30px;padding:0 12px;border-radius:999px;font-size:12px;color:var(--dim);border:1px solid var(--glass-line)}
 .r-del:hover{color:var(--bad);border-color:var(--bad)}
+/* 신고 버튼과 이유 고르기(report.js) — 한 줄 반응 시트와 대결방 '함께 밑줄'이 같이 쓴다 */
+.rp-btn{flex:none;height:30px;padding:0 12px;border-radius:999px;font-size:12px;color:var(--dim);border:1px solid var(--glass-line);background:none;font-family:inherit}
+.rp-btn:hover:not(:disabled){color:var(--bad);border-color:var(--bad)}
+.rp-btn:disabled{opacity:.6;cursor:default}
+.react-list .rp-btn{align-self:flex-start;margin-top:2px}
+.rp-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-basis:100%;margin-top:8px}
+.rp-cap{flex-basis:100%;font-size:12px;color:var(--dim)}
+.rp-pick button{height:32px;padding:0 12px;border-radius:999px;font-size:13px;color:var(--text);background:var(--sunken);border:1px solid var(--glass-line);font-family:inherit}
+.rp-pick button:hover:not(:disabled){border-color:var(--bad);color:var(--bad)}
+.rp-pick .rp-cancel{background:none;color:var(--dim)}
 
 /* ---------- 가로 넘침 방지 ---------- */
 /* iOS 사파리는 화면 밖으로 커진 고정 레이어(로그인 배경 확대 애니메이션)만큼 페이지 폭을 넓혀

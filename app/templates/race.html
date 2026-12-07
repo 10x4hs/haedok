@@ -114,6 +114,7 @@
 </section>
 {% endif %}
 <script src="/static/palette.js"></script>
+<script src="/static/report.js"></script>
 <script nonce="{{ csp_nonce }}">
 (() => {
   const share = document.getElementById('share'), note = document.getElementById('copied');
@@ -236,6 +237,7 @@
     if (d) { lastBoard = d; render(d); } else if (lastBoard && p) paintTrack(lastBoard);
   };
   const feed = document.getElementById('quotes');
+  const reportedQuotes = new Set();  // 이번에 신고한 문장 — 피드를 다시 그려도 '신고함'으로 둔다
   let feedSig = '';
   const loadQuotes = async () => {
     const d = await getJSON(`/api/v1/races/${room}/quotes`);
@@ -250,7 +252,22 @@
       const bq = document.createElement('blockquote');
       bq.textContent = q.sealed ? '아직 읽지 않은 쪽의 문장이에요 — 거기까지 읽으면 열려요' : `“${q.text}”`;
       const meta = document.createElement('div'); meta.className = 'meta mono';
-      meta.textContent = `${q.nickname}${q.me ? ' (나)' : ''} · ${q.chunk + 1}쪽`;
+      const who = document.createElement('span');
+      who.textContent = `${q.nickname}${q.me ? ' (나)' : ''} · ${q.chunk + 1}쪽`;
+      meta.appendChild(who);
+      // 남의 문장(봉인되지 않은 것)은 신고할 수 있다 — 이유 고르기는 report.js
+      if (!q.me && !q.sealed && window.haedokReport) {
+        const rep = document.createElement('button');
+        rep.type = 'button'; rep.className = 'rp-btn';
+        rep.textContent = reportedQuotes.has(q.id) ? '신고함' : '신고';
+        rep.disabled = reportedQuotes.has(q.id);
+        rep.setAttribute('aria-label', `${q.nickname}님의 문장 신고`);
+        rep.addEventListener('click', () => window.haedokReport(rep, `/api/v1/races/${room}/quotes/${q.id}/report`, (text, kind) => {
+          if (kind === 'success') reportedQuotes.add(q.id);
+          if (window.haedokToast) window.haedokToast(text, { kind }); else toast(text);
+        }, li));
+        meta.appendChild(rep);
+      }
       li.append(bq, meta); feed.appendChild(li);
     });
   };
