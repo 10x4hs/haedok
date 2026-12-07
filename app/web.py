@@ -32,6 +32,7 @@ from app.services import board as board_service
 from app.services import books as book_service
 from app.services import mileage as mileage_service
 from app.services import points as points_service
+from app.services import post_photos as photo_rules
 from app.services import races as race_service
 from app.services import recs as recs_service
 from app.services.search import FULLTEXT_SOURCES, search_all
@@ -1247,6 +1248,10 @@ async def update_profile(
             return RedirectResponse(
                 "/me?error=사진을 읽지 못했어요. 다른 사진으로 해 주세요", status_code=303
             )
-        user.avatar = data
+        # 게시물 사진과 같은 함수로 EXIF·GPS·XMP·COM·꼬리를 걷어 낸다(캔버스를 건너뛴 요청도)
+        try:
+            user.avatar = photo_rules.strip_jpeg(data).data
+        except photo_rules.PhotoError as e:
+            return RedirectResponse(f"/me?error={e}", status_code=303)
     await session.commit()
     return RedirectResponse("/me?saved=1", status_code=303)
