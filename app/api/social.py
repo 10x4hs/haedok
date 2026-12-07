@@ -3,6 +3,7 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import check_csrf, require_api_user, user_of_session
+from app.core import ratelimit
 from app.core.config import get_settings
 from app.db.session import get_session
 from app.models import Book, Room, User
@@ -63,6 +64,8 @@ async def post_reaction(
         )
     except social.ReactionError as e:
         raise HTTPException(422, str(e)) from e
+    except ratelimit.RateLimited as e:
+        raise HTTPException(429, e.message) from e
     await points.award_reaction(session, user.id, book.id, r.chunk_index, r.anchor)
     others = await social.circle(session, user.id, book.id) - {user.id}
     # 본문은 싣지 않는다: 받는 쪽이 자기 스포일러 가드로 다시 읽는다

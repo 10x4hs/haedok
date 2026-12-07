@@ -521,6 +521,7 @@ async def login(
         return _login_page(request, alert=e.message, status_code=429, **page)
     user = await auth.authenticate(session, email, password)
     if user is None:
+        await ratelimit.login_failed(session, email)
         return _login_page(request, errors={"password": "이메일 또는 비밀번호가 맞지 않아요"}, **page)
     auth.login(request, user, remember=bool(remember))
     return RedirectResponse(_safe_next(next), status_code=303)
@@ -938,14 +939,16 @@ async def upload(
     auth.check_csrf(request, csrf)
     for_book = await _store_book(session, client, user, store)
     limit = get_settings().max_upload_mb * 1024 * 1024
-    data = await file.read(limit + 1)
     try:
+        await book_service.check_upload_limit(session, user.id)  # 읽기 전에 — 분석도 CPU를 쓴다
+        data = await file.read(limit + 1)
         parsed = parse_upload(file.filename or "untitled.txt", data, limit)
-    except SourceError as e:
+    except (SourceError, ratelimit.RateLimited) as e:
+        error = e.message if isinstance(e, ratelimit.RateLimited) else str(e)
         resp = _render(
-            request, "upload.html", user, error=str(e), for_book=for_book, max_mb=get_settings().max_upload_mb
+            request, "upload.html", user, error=error, for_book=for_book, max_mb=get_settings().max_upload_mb
         )
-        resp.status_code = 422
+        resp.status_code = 429 if isinstance(e, ratelimit.RateLimited) else 422
         return resp
     book = await book_service.save_upload(session, parsed, user.id)
     if for_book and not book.cover_url:  # 서점에서 고른 책이면 그 표지를 붙인다
@@ -1011,7 +1014,9 @@ async def open_book(
     if src is None or source not in FULLTEXT_SOURCES:
         raise HTTPException(400, "이 책은 앱에서 본문을 제공하지 않아요")
     try:
-        book = await book_service.import_book(session, src, external_id)
+        book = await book_service.import_for(session, src, external_id, user.id)
+    except ratelimit.RateLimited as e:
+        raise HTTPException(429, e.message) from e
     except SourceError as e:
         raise HTTPException(422, f"본문을 가져오지 못했어요: {e}") from e
     except httpx.HTTPError as e:
@@ -1085,7 +1090,9 @@ async def create_race_from_catalog(
     if src is None or source not in FULLTEXT_SOURCES:
         raise HTTPException(400, "이 책으로는 대결을 열 수 없어요")
     try:
-        book = await book_service.import_book(session, src, external_id)
+        book = await book_service.import_for(session, src, external_id, user.id)
+    except ratelimit.RateLimited as e:
+        raise HTTPException(429, e.message) from e
     except (SourceError, httpx.HTTPError) as e:
         raise HTTPException(502, f"책을 가져오지 못했어요 ({type(e).__name__})") from e
     room = await race_service.create_race(session, user, book, days)

@@ -261,6 +261,7 @@ async def finish_reset(session: AsyncSession, user: User, password: str) -> None
     """새 비밀번호로 바꾸고, 다른 기기의 쿠키를 모두 무효로 만든 뒤 대기를 지운다."""
     await set_password(session, user, password, commit=False)
     await session.execute(delete(PasswordReset).where(PasswordReset.email == user.email))
+    await ratelimit.clear_login_failures(session, user.email)  # 남이 채운 이메일 로그인 상한도 푼다
     await session.commit()
 
 

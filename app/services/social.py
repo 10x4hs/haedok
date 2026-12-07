@@ -10,11 +10,15 @@ from dataclasses import dataclass
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import ratelimit
 from app.models import Book, LibraryEntry, Reaction, ReactionKind, Room, RoomMember, User
 
 EMOJIS = ("❤️", "😂", "😮", "😢", "👏")
 MAX_COMMENT = 140
 MAX_ANCHOR = 2000
+# 한 줄 반응 도배 막기 — 한 사람이 10분에 30개(app/core/ratelimit.py)
+REACTION_LIMIT, REACTION_WINDOW_S = 30, 600
+REACTION_MSG = "반응을 너무 자주 남기고 있어요. 10분 뒤에 다시 해 주세요"
 
 
 def avatar_path(user_id: int, data: bytes | None) -> str | None:
@@ -86,6 +90,7 @@ async def add_reaction(
         kind, body = ReactionKind.EMOJI, emoji
     else:
         raise ReactionError("이모지나 한 줄 글이 필요해요")
+    await ratelimit.check(session, f"reaction:{user.id}", REACTION_LIMIT, REACTION_WINDOW_S, REACTION_MSG)
     r = Reaction(user_id=user.id, book_id=book.id, chunk_index=chunk, anchor=anchor, kind=kind, body=body)
     session.add(r)
     await session.commit()

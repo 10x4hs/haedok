@@ -90,14 +90,39 @@ LOGIN_LIMIT = 10  # 이메일+IP
 SIGNUP_EMAIL_LIMIT = 5
 SIGNUP_IP_LIMIT = 20
 JOIN_LIMIT = 30  # 사용자
+# 이메일 하나에 IP와 상관없이 1시간 동안 틀린 횟수 — IP를 바꿔 가며 한 계정을 두드리는 것을 막는다.
+# 틀린 시도만 센다(맞게 들어오는 본인은 세지 않는다). 남이 일부러 채워도 재설정을 마치면 풀린다
+LOGIN_EMAIL_LIMIT = 30
+LOGIN_EMAIL_WINDOW_S = 3600
 
 LOGIN_MSG = "로그인을 너무 여러 번 시도했어요. 10분 뒤에 다시 해 주세요"
+LOGIN_EMAIL_MSG = (
+    "이 이메일로 로그인을 너무 여러 번 틀렸어요. 1시간 뒤에 다시 하거나 비밀번호를 재설정해 주세요"
+)
 SIGNUP_MSG = "인증 메일을 너무 자주 요청했어요. 10분 뒤에 다시 해 주세요"
 JOIN_MSG = "대결 참가를 너무 자주 시도했어요. 10분 뒤에 다시 해 주세요"
 
 
+def _login_email_key(email: str) -> str:
+    return f"login-email:{email.strip().lower()}"
+
+
 async def check_login(session: AsyncSession, email: str, ip: str) -> None:
+    """이메일+IP 10분 10번(모든 시도) · 이메일 1시간 30번(틀린 시도만, login_failed가 센다)."""
     await check(session, f"login:{email.strip().lower()}|{ip}", LOGIN_LIMIT, WINDOW_S, LOGIN_MSG)
+    if await used(session, _login_email_key(email), LOGIN_EMAIL_WINDOW_S) >= LOGIN_EMAIL_LIMIT:
+        now = _now()
+        retry = int(LOGIN_EMAIL_WINDOW_S - (now % LOGIN_EMAIL_WINDOW_S)) or 1
+        raise RateLimited(LOGIN_EMAIL_MSG, retry_after=retry)
+
+
+async def login_failed(session: AsyncSession, email: str) -> None:
+    await hit(session, _login_email_key(email), LOGIN_EMAIL_LIMIT, LOGIN_EMAIL_WINDOW_S)
+
+
+async def clear_login_failures(session: AsyncSession, email: str) -> None:
+    """비밀번호 재설정을 마쳤으면(메일함을 가진 본인) 이메일 상한을 푼다. 커밋은 부른 쪽이 한다."""
+    await session.execute(delete(rate_limits).where(rate_limits.c.key == _login_email_key(email)))
 
 
 async def check_signup(session: AsyncSession, email: str, ip: str) -> None:
@@ -113,15 +138,16 @@ async def check_join(session: AsyncSession, user_id: int) -> None:
 async def forget_email(session: AsyncSession, email: str) -> None:
     """키에 이메일이 들어간 행을 지운다(탈퇴). 커밋은 부른 쪽이 한다.
 
-    이메일이 들어가는 키: login:{email}|{ip} · signup:{email} · reset:{email}(app/web.py 재설정).
-    나머지 키는 IP나 사용자 id라 이메일이 없다 — 보존 기간이 지나면 retention.purge가 지운다.
+    이메일이 들어가는 키: login:{email}|{ip} · login-email:{email} · signup:{email} ·
+    reset:{email}(app/web.py 재설정). 나머지 키는 IP나 사용자 id라 이메일이 없다 —
+    보존 기간이 지나면 retention.purge가 지운다.
     """
     email = email.strip().lower()
     key = rate_limits.c.key
     await session.execute(
         delete(rate_limits).where(
             or_(
-                key.in_([f"signup:{email}", f"reset:{email}"]),
+                key.in_([f"signup:{email}", f"reset:{email}", _login_email_key(email)]),
                 key.startswith(f"login:{email}|", autoescape=True),
             )
         )
