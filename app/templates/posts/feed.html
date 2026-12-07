@@ -2,7 +2,7 @@
 {% from "posts/_parts.html" import grid_tile, face, send_sheet, comments_sheet %}
 {% from "_ui.html" import empty_state, flat_cover %}
 {% block title %}커뮤니티 — 偕讀 해독{% endblock %}
-{% block head_extra %}<link rel="stylesheet" href="/static/posts.css">{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ static_url('posts.css') }}">{% endblock %}
 {% block content_class %}wide{% endblock %}
 {% block heading %}커뮤니티{% endblock %}
 {% block top_extra %}{% include "_community.html" %}{% endblock %}
@@ -116,7 +116,7 @@
   </aside>
 </div>
 {% if tab != 'all' %}{{ send_sheet(friends, csrf) }}{{ comments_sheet() }}{% endif %}
-<script src="/static/posts.js" defer></script>
-<script src="/static/posts-feed.js" defer></script>
-<script src="/static/posts-stories.js" defer></script>
+<script src="{{ static_url('posts.js') }}" defer></script>
+<script src="{{ static_url('posts-feed.js') }}" defer></script>
+<script src="{{ static_url('posts-stories.js') }}" defer></script>
 {% endblock %}

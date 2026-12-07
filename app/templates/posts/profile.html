@@ -2,7 +2,7 @@
 {% from "posts/_parts.html" import grid_tile, face, sample_mark, gear_icon, plus_icon, grid_icon, feed_icon, bookmark_icon, send_sheet, comments_sheet %}
 {% from "_ui.html" import empty_state %}
 {% block title %}{{ prof.user.nickname }} — 偕讀 해독{% endblock %}
-{% block head_extra %}<link rel="stylesheet" href="/static/posts.css">{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ static_url('posts.css') }}">{% endblock %}
 {% block heading %}{% if not me %}<small><a href="/community">‹ 커뮤니티</a></small>{% endif %}{{ prof.user.nickname if not me else '나' }}{% endblock %}
 {% block main %}
 <div class="ps ps-profile">
@@ -109,5 +109,5 @@
   {% if tab == 'posts' %}{% include "ai/_next_row.html" %}{% endif %}
 </div>
 {% if tab == 'feed' %}{{ send_sheet(friends, csrf) }}{{ comments_sheet() }}{% endif %}
-<script src="/static/posts.js" defer></script>
+<script src="{{ static_url('posts.js') }}" defer></script>
 {% endblock %}

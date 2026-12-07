@@ -100,8 +100,8 @@
 {% if ai_rag_on() %}{% include "ai/_ask_sheet.html" %}{% endif %}
 {% if ai_reader_on() %}{% include "ai/_reader_ai.html" %}{% endif %}
 <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js" integrity="sha384-L4eWrYFdqQ+LoGA0MMuqLqzV13x7SKkQaqacy4MED8e815dS37tTKlO/6xBEUpZW" crossorigin="anonymous"></script>
-<script src="/static/app.js"></script>
-<script src="/static/palette.js"></script>
-<script src="/static/presence.js"></script>
-<script src="/static/reader.js"></script>
+<script src="{{ static_url('app.js') }}"></script>
+<script src="{{ static_url('palette.js') }}"></script>
+<script src="{{ static_url('presence.js') }}"></script>
+<script src="{{ static_url('reader.js') }}"></script>
 {% endblock %}

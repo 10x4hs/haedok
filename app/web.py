@@ -22,7 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import auth, seo
 from app.api.deps import get_http_client, get_sources
-from app.core import appearance, ratelimit
+from app.core import appearance, assets, ratelimit
 from app.core.config import Settings, get_settings
 from app.db.session import get_session
 from app.models import Book, LibraryEntry, Room, Shelf, User
@@ -128,6 +128,7 @@ templates.env.globals["cover_of"] = cover_of
 templates.env.globals["clip_v"] = CLIP_V  # 공개 페이지 영상 주소의 ?v= (app/templates/_public.html)
 templates.env.globals["demo_v"] = DEMO_V  # 첫 화면 소개 영상 주소의 ?v=
 templates.env.globals["APPEARANCE"] = appearance
+templates.env.globals["static_url"] = assets.static_url  # /static/x.css?v=<배포 버전> (app/core/assets.py)
 seo.install(templates.env)  # canonical·OG 주소
 
 
