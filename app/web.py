@@ -11,7 +11,7 @@ import random
 import re
 import time
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 import httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
@@ -858,6 +858,7 @@ async def _shelf(request: Request, session: AsyncSession, user: User, seg: str) 
         popular=await popular(session, 12),
         durations=race_service.DURATIONS,
         error=request.query_params.get("error"),
+        msg=request.query_params.get("msg"),
         together=await board_service.preview(session, user.id) if get_settings().feature_board else None,
     )
 
@@ -1097,9 +1098,7 @@ async def race(
     user: User = Depends(auth.require_user),
 ) -> HTMLResponse:
 
-    room = await session.get(Room, room_id)
-    if room is None or not await race_service.is_member(session, room, user.id):
-        raise HTTPException(404, "대결을 찾을 수 없어요")
+    room = await _my_race(session, room_id, user)
     book = await session.get(Book, room.book_id)
     board = await race_service.standings(session, room, user.id)
     invite = str(request.base_url).rstrip("/") + f"/join/{room.invite_code}"
@@ -1112,7 +1111,62 @@ async def race(
         board=board,
         invite=invite,
         over=race_service.is_over(room),
+        is_owner=room.owner_id == user.id,
+        msg=request.query_params.get("msg"),
+        error=request.query_params.get("error"),
     )
+
+
+async def _my_race(session: AsyncSession, room_id: int, user: User) -> Room:
+    room = await session.get(Room, room_id)
+    if room is None or not await race_service.is_member(session, room, user.id):
+        raise HTTPException(404, "대결을 찾을 수 없어요")  # 남의 방은 있는지조차 알리지 않는다
+    return room
+
+
+def _race_to(room_id: int, msg: str | None = None, error: str | None = None) -> RedirectResponse:
+    note = f"?error={quote(error)}" if error else f"?msg={quote(msg)}" if msg else ""
+    return RedirectResponse(f"/races/{room_id}{note}", status_code=303)
+
+
+@router.post("/races/{room_id}/kick")
+async def kick_member(
+    request: Request,
+    room_id: int,
+    user_id: int = Form(0),
+    csrf: str = Form(""),
+    session: AsyncSession = Depends(get_session),
+    user: User = Depends(auth.require_user),
+) -> RedirectResponse:
+    """방장이 멤버를 내보낸다 — 그 사람은 이 방에 다시 들어오지 못한다."""
+    auth.check_csrf(request, csrf)
+    room = await _my_race(session, room_id, user)
+    try:
+        gone = await race_service.kick(session, room, user, user_id)
+    except race_service.RoomError as e:
+        if e.status == 403:
+            raise HTTPException(403, e.message) from e
+        return _race_to(room_id, error=e.message)
+    return _race_to(room_id, msg=f"{gone.nickname}님을 내보냈어요. 이 방에는 다시 들어올 수 없어요")
+
+
+@router.post("/races/{room_id}/leave")
+async def leave_race(
+    request: Request,
+    room_id: int,
+    csrf: str = Form(""),
+    session: AsyncSession = Depends(get_session),
+    user: User = Depends(auth.require_user),
+) -> RedirectResponse:
+    """방장이 아닌 멤버가 스스로 나간다 — 초대 코드로 다시 들어올 수 있다."""
+    auth.check_csrf(request, csrf)
+    room = await _my_race(session, room_id, user)
+    try:
+        await race_service.leave(session, room, user)
+    except race_service.RoomError as e:
+        return _race_to(room_id, error=e.message)
+    left = quote("대결방에서 나왔어요. 초대 코드로 다시 들어올 수 있어요")
+    return RedirectResponse(f"/races?msg={left}", status_code=303)
 
 
 @router.post("/join")
@@ -1150,6 +1204,8 @@ async def join_preview(
         return RedirectResponse("/races?error=코드를 찾을 수 없어요", status_code=303)
     if await race_service.is_member(session, room, user.id):
         return RedirectResponse(f"/races/{room.id}", status_code=303)
+    if await race_service.is_banned(session, room, user.id):
+        return RedirectResponse(f"/races?error={quote(race_service.BANNED_MSG)}", status_code=303)
     book = await session.get(Book, room.book_id)
     owner = await session.get(User, room.owner_id)
     count = await race_service.member_count(session, room)

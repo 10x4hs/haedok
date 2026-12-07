@@ -13,7 +13,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Book, RacePresence, RaceQuote, Room, RoomMember, User
+from app.models import Book, RacePresence, RaceQuote, Room, RoomBan, RoomMember, User
 from app.models_board import RecruitPost, RecruitReport
 from app.services import posts as posts_service
 from app.services import races as race_service
@@ -341,7 +341,7 @@ async def remove(session: AsyncSession, post: RecruitPost, user: User) -> None:
     await session.execute(delete(RecruitReport).where(RecruitReport.post_id == post.id))
     await session.delete(post)
     if alone:  # SQLite는 FK CASCADE를 켜 두지 않으므로 딸린 행을 직접 지운다
-        for model in (RacePresence, RaceQuote, RoomMember):
+        for model in (RacePresence, RaceQuote, RoomMember, RoomBan):
             await session.execute(delete(model).where(model.room_id == room_id))
         await session.execute(delete(Room).where(Room.id == room_id))
     await session.commit()
