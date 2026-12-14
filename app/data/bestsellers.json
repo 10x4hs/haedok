@@ -1,6 +1,6 @@
 {
  "source": "Yes24 분야별 베스트 (소설·인문·에세이)",
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "books": [
   {
    "id": "y257435",
@@ -80,17 +80,6 @@
    "category": "에세이"
   },
   {
-   "id": "y197313567",
-   "title": "라이온즈 블루 그 자체",
-   "author": "윤승재",
-   "publisher": "브레인스토어(BRAINstore)",
-   "price": 19800,
-   "cover": "https://image.yes24.com/goods/197313567/XL",
-   "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=EBook&SearchWord=%EB%9D%BC%EC%9D%B4%EC%98%A8%EC%A6%88+%EB%B8%94%EB%A3%A8+%EA%B7%B8+%EC%9E%90%EC%B2%B4",
-   "rank": 2,
-   "category": "에세이"
-  },
-  {
    "id": "y147276346",
    "title": "너를 아끼며 살아라 (15만 부 특별 한정판)",
    "author": "나태주",
@@ -98,6 +87,17 @@
    "price": 16650,
    "cover": "https://image.yes24.com/goods/147276346/XL",
    "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=EBook&SearchWord=%EB%84%88%EB%A5%BC+%EC%95%84%EB%81%BC%EB%A9%B0+%EC%82%B4%EC%95%84%EB%9D%BC+%2815%EB%A7%8C+%EB%B6%80+%ED%8A%B9%EB%B3%84+%ED%95%9C%EC%A0%95%ED%8C%90%29",
+   "rank": 2,
+   "category": "에세이"
+  },
+  {
+   "id": "y195223579",
+   "title": "나는 당신이 빈틈없이 행복했으면 좋겠습니다",
+   "author": "이혁",
+   "publisher": "새벽녘",
+   "price": 16200,
+   "cover": "https://image.yes24.com/goods/195223579/XL",
+   "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=EBook&SearchWord=%EB%82%98%EB%8A%94+%EB%8B%B9%EC%8B%A0%EC%9D%B4+%EB%B9%88%ED%8B%88%EC%97%86%EC%9D%B4+%ED%96%89%EB%B3%B5%ED%96%88%EC%9C%BC%EB%A9%B4+%EC%A2%8B%EA%B2%A0%EC%8A%B5%EB%8B%88%EB%8B%A4",
    "rank": 3,
    "category": "에세이"
   }
