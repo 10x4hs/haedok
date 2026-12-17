@@ -1,6 +1,6 @@
 {
  "source": "Yes24 분야별 베스트 (소설·인문·에세이)",
- "updated": "2026-12-14",
+ "updated": "2026-12-17",
  "books": [
   {
    "id": "y257435",
@@ -14,17 +14,6 @@
    "category": "소설"
   },
   {
-   "id": "y197068949",
-   "title": "가호",
-   "author": "무라카미 하루키",
-   "publisher": "문학동네",
-   "price": 16650,
-   "cover": "https://image.yes24.com/goods/197068949/XL",
-   "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=EBook&SearchWord=%EA%B0%80%ED%98%B8",
-   "rank": 2,
-   "category": "소설"
-  },
-  {
    "id": "y8759796",
    "title": "모순",
    "author": "양귀자",
@@ -32,6 +21,17 @@
    "price": 11700,
    "cover": "https://image.yes24.com/goods/8759796/XL",
    "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=EBook&SearchWord=%EB%AA%A8%EC%88%9C",
+   "rank": 2,
+   "category": "소설"
+  },
+  {
+   "id": "y197068949",
+   "title": "가호",
+   "author": "무라카미 하루키",
+   "publisher": "문학동네",
+   "price": 16650,
+   "cover": "https://image.yes24.com/goods/197068949/XL",
+   "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=EBook&SearchWord=%EA%B0%80%ED%98%B8",
    "rank": 3,
    "category": "소설"
   },
