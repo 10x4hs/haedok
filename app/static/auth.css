@@ -46,3 +46,14 @@
     radial-gradient(70% 40% at 92% 96%,rgba(255,190,150,.22),transparent 70%),
     linear-gradient(180deg,rgba(14,9,13,.78) 0%,rgba(14,9,13,.55) 34%,rgba(24,11,19,.6) 66%,rgba(10,6,8,.92) 100%)}
 }
+
+/* 오류 화면(errors/_base.html): 흐린 배경 위에서도 읽히게 글자를 밝게 */
+.err-card{text-align:left}
+.err-code{margin:0;font-size:13px;color:rgba(255,255,255,.72)}
+.err-msg{margin:0;font-size:15px;line-height:1.65;color:rgba(255,255,255,.92);text-shadow:0 1px 8px rgba(0,0,0,.45);word-break:keep-all}
+.err-actions{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0}
+.err-id{margin:0;font-size:12px;color:rgba(255,255,255,.72)}
+
+/* 가입 동의 칸: 문서 링크가 링크로 보이게 */
+.af-check .check a{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.af-check .af-err:empty{display:none}

@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from app import auth
+from app.core import ratelimit
 from app.db.session import get_session
 from app.models import Book, User
 from app.realtime import broker
@@ -153,6 +154,8 @@ async def share_note(
         r = await reader_ai.share(session, user, book, n)
     except social.ReactionError as e:
         raise HTTPException(422, str(e)) from e
+    except ratelimit.RateLimited as e:  # 반응 10분 상한(app/services/social.py)
+        raise HTTPException(429, e.message, headers={"Retry-After": str(e.retry_after)}) from e
     others = await social.circle(session, user.id, book.id) - {user.id}
     # 본문은 싣지 않는다 — 친구는 자기 스포일러 가드로 /reactions 에서 다시 읽는다(반응과 같다)
     await broker.publish(

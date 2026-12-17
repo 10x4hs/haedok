@@ -138,7 +138,7 @@ async def test_signup_429_per_email(api):
         token = await csrf_of(c)
         form = {
             "nickname": "독자", "email": "spam@example.com", "password": "password123",
-            "password_confirm": "password123", "csrf": token,
+            "password_confirm": "password123", "agree": "on", "age14": "on", "csrf": token,
         }  # fmt: skip
         for _ in range(5):
             r = await c.post("/signup", data=form)

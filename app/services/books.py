@@ -6,6 +6,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import ratelimit
 from app.core.config import get_settings
 from app.models import Book, BookChunk, LibraryEntry, ReadingEvent, RoomMember, Shelf, TeamMember, User
 from app.services.chunker import chunk_text, target_for
@@ -14,9 +15,28 @@ from app.services.search import FULLTEXT_SOURCES
 from app.services.uploads import ParsedBook, fingerprint
 from app.sources.base import BookSource, SourceError
 
+# 하루(UTC 기준 창, 한국 시각 오전 9시에 바뀐다) 상한 — 본문이 모두 DB(Neon 무료 1 GB)에 쌓이므로
+DAY_S = 86_400
+UPLOAD_DAILY_LIMIT = 10  # 파일 올리기 시도(분석에 CPU를 쓰므로 실패한 시도도 센다)
+IMPORT_DAILY_LIMIT = 30  # 아직 없는 책을 외부에서 새로 가져오기. 이미 있는 책을 여는 것은 세지 않는다
+UPLOAD_LIMIT_MSG = f"파일은 하루에 {UPLOAD_DAILY_LIMIT}번까지 올릴 수 있어요. 내일 다시 해 주세요"
+IMPORT_LIMIT_MSG = "오늘은 새 책을 너무 많이 가져왔어요. 내일 다시 해 주세요"
+
 
 async def _find(session: AsyncSession, source: str, external_id: str) -> Book | None:
     return await session.scalar(select(Book).where(Book.source == source, Book.external_id == external_id))
+
+
+async def check_upload_limit(session: AsyncSession, user_id: int) -> None:
+    """하루 업로드 상한. 넘으면 ratelimit.RateLimited."""
+    await ratelimit.check(session, f"upload:{user_id}", UPLOAD_DAILY_LIMIT, DAY_S, UPLOAD_LIMIT_MSG)
+
+
+async def import_for(session: AsyncSession, source: BookSource, external_id: str, user_id: int) -> Book:
+    """사용자가 연 책 가져오기 — 아직 없는 책이면 하루 상한을 센다(넘으면 ratelimit.RateLimited)."""
+    if source.name in FULLTEXT_SOURCES and await _find(session, source.name, external_id) is None:
+        await ratelimit.check(session, f"import:{user_id}", IMPORT_DAILY_LIMIT, DAY_S, IMPORT_LIMIT_MSG)
+    return await import_book(session, source, external_id)
 
 
 async def import_book(session: AsyncSession, source: BookSource, external_id: str) -> Book:

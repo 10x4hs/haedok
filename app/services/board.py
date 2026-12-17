@@ -13,7 +13,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Book, RacePresence, RaceQuote, Room, RoomMember, User
+from app.models import Book, RacePresence, RaceQuote, Room, RoomBan, RoomMember, User
 from app.models_board import RecruitPost, RecruitReport
 from app.services import posts as posts_service
 from app.services import races as race_service
@@ -341,7 +341,7 @@ async def remove(session: AsyncSession, post: RecruitPost, user: User) -> None:
     await session.execute(delete(RecruitReport).where(RecruitReport.post_id == post.id))
     await session.delete(post)
     if alone:  # SQLite는 FK CASCADE를 켜 두지 않으므로 딸린 행을 직접 지운다
-        for model in (RacePresence, RaceQuote, RoomMember):
+        for model in (RacePresence, RaceQuote, RoomMember, RoomBan):
             await session.execute(delete(model).where(model.room_id == room_id))
         await session.execute(delete(Room).where(Room.id == room_id))
     await session.commit()
@@ -350,7 +350,8 @@ async def remove(session: AsyncSession, post: RecruitPost, user: User) -> None:
 # --- 신고 ---
 
 
-async def report(session: AsyncSession, post: RecruitPost, user: User, reason: str) -> None:
+async def report(session: AsyncSession, post: RecruitPost, user: User, reason: str) -> bool:
+    """새로 신고했으면 True(관리자 알림용), 이미 신고했던 글이면 False."""
     if post.author_id == user.id:
         raise BoardError("내 글은 신고할 수 없어요")
     if reason not in REASONS:
@@ -360,6 +361,8 @@ async def report(session: AsyncSession, post: RecruitPost, user: User, reason: s
         await session.commit()
     except IntegrityError:  # 같은 글을 두 번 신고하면 처음 것만 남긴다
         await session.rollback()
+        return False
+    return True
 
 
 async def reported(session: AsyncSession, limit: int = 50) -> list[dict]:

@@ -121,7 +121,7 @@ def _signup_sync(c: TestClient, email: str, nickname: str) -> dict:
         "nickname": nickname,
         "email": email,
         "password": "password123",
-        "password_confirm": "password123",
+        "password_confirm": "password123", "agree": "on", "age14": "on",
         "csrf": token,
     }
     assert c.post("/signup", data=data, follow_redirects=False).status_code == 303

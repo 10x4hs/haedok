@@ -153,6 +153,8 @@
 .pf-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:10px;font-size:14px;color:var(--dim)}
 .pf-links a:hover{color:var(--text)}
 .pf-note{margin:0 0 0 auto;font-size:13px;color:var(--dim)}
+.pf-legal{flex-basis:100%;margin-left:-10px}
+.pf-legal b{font-weight:600;color:var(--body)}
 @media (max-width:639px){.pf-note{margin:0;flex-basis:100%}}
 
 /* ---------- 문서 머리 (사용법 · Docs · Developer) ---------- */

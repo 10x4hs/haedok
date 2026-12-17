@@ -15,7 +15,7 @@
 {%- endmacro %}
 {% block main %}
 <section class="ml-hero glass-card" aria-labelledby="mlBal">
-  <link rel="stylesheet" href="/static/mileage.css">
+  <link rel="stylesheet" href="{{ static_url('mileage.css') }}">
   {% if ok_msg %}<p class="form-ok" role="status">{{ ok_msg }}</p>{% endif %}
   {% if err_msg %}<p class="{{ 'form-ok' if info else 'form-err' }}" role="{{ 'status' if info else 'alert' }}">{{ err_msg }}</p>{% endif %}
   <span class="ml-eyebrow" id="mlBal">쓸 수 있는 마일리지</span>

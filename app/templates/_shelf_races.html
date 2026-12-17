@@ -3,7 +3,8 @@
 {% from "board/_card.html" import post_row %}
 <div class="rl">
 <p class="rl-lede">친구와 같은 책을 각자 읽고, 검증된 쪽 수로 겨뤄요.</p>
-{% if error %}<p class="form-err" role="alert">{{ error }}</p>{% endif %}
+{% if error %}<p class="form-err" role="alert">{{ error }}</p>
+{% elif msg %}<p class="form-ok" role="status">{{ msg }}</p>{% endif %}
 
 {# 할 일은 두 개만. 누르면 그 자리에서 펼친다 #}
 <div class="rl-actions">
