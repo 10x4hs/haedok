@@ -3,7 +3,7 @@
 • [M2] 문화체육관광부. (2026). 2025 국민 독서실태 조사 결과. https://www.mcst.go.kr/kor/s_notice/press/pressView.jsp?pSeq=22278
 • [C1] The StoryGraph. Buddy Reads. https://roadmap.thestorygraph.com/changelog/buddy-reads-
 • [C2] Fable Reader Support. What are discussion rooms? https://help.fable.co/article/88-what-are-rooms
-• [B1] 인사이트. (2026-01-28). 예스24 참여형 도서 큐레이터 '애드온'. https://www.insight.co.kr/news/540368
+• [B1] 인사이트. (2026-01-28). 예스24 참여형 도서 큐레이터 ‘애드온’. https://www.insight.co.kr/news/540368
 • [B2] Amazon Associates. Standard Commission Income Statement. https://affiliate-program.amazon.com/help/node/topic/GRXPHT8U84RAYDXZ
 • [P1] Vercel. Vercel Functions Limits. https://vercel.com/docs/functions/limitations
 • [P8] OpenAI. GPT-4o mini model. https://platform.openai.com/docs/models/gpt-4o-mini
@@ -14,6 +14,8 @@
 • [AI2] Google Cloud. (2025). Announcing the 2025 DORA Report. https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report
 • [AI3] Stack Overflow. (2025). 2025 Developer Survey — AI. https://survey.stackoverflow.co/2025/ai
 • [AI6] METR. (2025). Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity. https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/
+• [S1] 「문서에서 명세로 — xDD, SDD, 그리고 3R」 발표 자료. (2026.11). 명세 주도 개발(SDD)의 흐름과 3R.
+• [S2] superclaude-code 워크플로: 단계와 검사 관문. (2026.12). 개발 파이프라인 문서.
 • [G1] GitHub Docs. GitHub flow. https://docs.github.com/en/get-started/using-github/github-flow
 • [G2] DORA. Capabilities: Trunk-based development. https://dora.dev/capabilities/trunk-based-development/
 • [G3] Winters, T. et al. (2020). Software Engineering at Google, Ch. 16. https://abseil.io/resources/swe-book/html/ch16
