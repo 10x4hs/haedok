@@ -2,7 +2,7 @@
 {% from "_ui.html" import book_cover %}
 {% block title %}책에게 물어보기 · {{ book.title }} — 偕讀 해독{% endblock %}
 {% block body_class %}app ai-page{% endblock %}
-{% block head_extra %}<link rel="stylesheet" href="/static/ai.css"><script src="/static/ai-page.js" defer></script>{% if ai_stream_on() %}<script src="/static/ask-stream.js" defer></script><script src="/static/ask-page.js" defer></script>{% endif %}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ static_url('ai.css') }}"><script src="{{ static_url('ai-page.js') }}" defer></script>{% if ai_stream_on() %}<script src="{{ static_url('ask-stream.js') }}" defer></script><script src="{{ static_url('ask-page.js') }}" defer></script>{% endif %}{% endblock %}
 {% block heading %}<small><a href="/books/{{ book.id }}">‹ {{ book.title }}</a></small>책에게 물어보기{% endblock %}
 {% block main %}
 <section class="ask-book glass-card">

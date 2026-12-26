@@ -1,6 +1,6 @@
 {# 읽는 중의 AI — 문단에서 묻기 · AI 노트(✦ 표시) · 지난 이야기 · 등장인물 · 생각해 볼 질문.
    동작은 /static/reader-ai.js. 답은 책에게 물어보기 시트(_ask_sheet.html)에 뜬다. 서버가 읽은 쪽까지만 보낸다. #}
-<link rel="stylesheet" href="/static/ai-reader.css">
+<link rel="stylesheet" href="{{ static_url('ai-reader.css') }}">
 <div id="aiReader" hidden data-book="{{ book.id }}" data-csrf="{{ csrf }}" data-total="{{ book.total_chunks }}"
      data-verified="{{ entry.verified_chunk }}" data-away="{{ '1' if ai_reader_away(entry.updated_at) else '0' }}"></div>
 
@@ -61,4 +61,4 @@
   <button type="button" data-book-act="recap"><span class="ai-star" aria-hidden="true">✦</span> 지난 이야기</button>
   <button type="button" data-book-act="characters"><span class="ai-star" aria-hidden="true">✦</span> 등장인물</button>
 </div>
-<script src="/static/reader-ai.js" defer></script>
+<script src="{{ static_url('reader-ai.js') }}" defer></script>

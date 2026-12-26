@@ -1,6 +1,6 @@
 {# 하루 목표 · 잔디 · 연속 읽기 (feature goals) — 숫자는 goals.js 가 /api/v1/me/goal 로 채운다 #}
 {% if feature_goals() %}
-<link rel="stylesheet" href="/static/goals.css">
+<link rel="stylesheet" href="{{ static_url('goals.css') }}">
 <section class="goal glass-card" id="goal" aria-labelledby="goal-h" data-goal>
   <h2 class="goal-h" id="goal-h">오늘의 목표</h2>
   <div class="goal-top">
@@ -45,5 +45,5 @@
     </div>
   </div>
 </section>
-<script src="/static/goals.js" defer></script>
+<script src="{{ static_url('goals.js') }}" defer></script>
 {% endif %}

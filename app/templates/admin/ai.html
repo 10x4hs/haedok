@@ -1,7 +1,7 @@
 {% extends "admin/_layout.html" %}
 {% block admin_title %}AI{% endblock %}
 {% block admin %}
-<link rel="stylesheet" href="/static/ai.css">
+<link rel="stylesheet" href="{{ static_url('ai.css') }}">
 <section class="row">
   <div class="row-h"><h2>설정 점검</h2></div>
   <ul class="admin-list checks">

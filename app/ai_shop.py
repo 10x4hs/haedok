@@ -4,7 +4,7 @@ AI 가 꺼져 있거나(ai.enabled() False) FEATURE_AI_SHOP 이 꺼져 있으면
 규칙은 app/services/shop_ai.py(도우미) · app/services/recap.py(요약 · 초안)가 정한다.
 """
 
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 import httpx
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
@@ -123,7 +123,12 @@ async def assistant_shelve(
     if src is None or source not in FULLTEXT_SOURCES or shop_ai.book_of(source, external_id) is None:
         raise HTTPException(404)
     try:
-        book = await book_service.import_book(session, src, external_id)
+        book = await book_service.import_for(session, src, external_id, user.id)  # 하루 가져오기 상한
+    except ratelimit.RateLimited as e:
+        if _wants_json(request):
+            headers = {"Retry-After": str(e.retry_after)}
+            return JSONResponse({"detail": e.message}, status_code=429, headers=headers)
+        return RedirectResponse(f"/library?error={quote(e.message)}", status_code=303)
     except (SourceError, httpx.HTTPError):
         if _wants_json(request):
             return JSONResponse(

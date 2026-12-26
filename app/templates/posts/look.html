@@ -6,7 +6,7 @@
 {% block title %}둘러보기 — 偕讀 해독{% endblock %}
 {% block description %}해독 커뮤니티를 가입 전에 미리 봐요. 샘플 독자들이 읽은 책을 사진과 한 줄로 나눠요.{% endblock %}
 {% block body_class %}pub pub-look{% endblock %}
-{% block head_extra %}{{ public_head() }}<link rel="stylesheet" href="/static/posts.css">{% endblock %}
+{% block head_extra %}{{ public_head() }}<link rel="stylesheet" href="{{ static_url('posts.css') }}">{% endblock %}
 {% block body %}
 {{ public_nav('look', signed_in=user) }}
 <main id="main" class="look">
@@ -81,6 +81,6 @@
 </div>
 {% endif %}
 {{ public_footer() }}
-<script src="/static/posts.js" defer></script>
-<script src="/static/posts-stories.js" defer></script>
+<script src="{{ static_url('posts.js') }}" defer></script>
+<script src="{{ static_url('posts-stories.js') }}" defer></script>
 {% endblock %}

@@ -2,7 +2,7 @@
 {% from "posts/_parts.html" import post_art, stars, rich, heart, bubble_icon, share_icon, bookmark_icon %}
 {% from "_ui.html" import avatar, flat_cover, icon %}
 {% block title %}새 게시물 — 偕讀 해독{% endblock %}
-{% block head_extra %}<link rel="stylesheet" href="/static/posts.css">{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ static_url('posts.css') }}">{% endblock %}
 {% block content_class %}wide{% endblock %}
 {% block heading %}<small><a href="/profile">‹ 내 프로필</a></small>새 게시물{% endblock %}
 
@@ -163,6 +163,6 @@
     </article>
   </aside>
 </div>
-<script src="/static/posts.js" defer></script>
-<script src="/static/posts-compose.js" defer></script>
+<script src="{{ static_url('posts.js') }}" defer></script>
+<script src="{{ static_url('posts-compose.js') }}" defer></script>
 {% endblock %}

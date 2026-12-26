@@ -21,7 +21,7 @@
     {% endif %}
   </div>
 </section>
-<link rel="stylesheet" href="/static/board.css">
+<link rel="stylesheet" href="{{ static_url('board.css') }}">
 {% if msg %}<p class="form-ok" role="status">{{ msg }}</p>{% endif %}
 {% if error %}<p class="form-err" role="alert">{{ error }}</p>{% endif %}
 

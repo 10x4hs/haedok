@@ -21,6 +21,8 @@
     },
     password_confirm: v => !v ? '비밀번호를 한 번 더 입력해 주세요' : v !== input('password').value ? '비밀번호가 서로 달라요' : '',
     code: v => /^\d{6}$/.test(v.trim()) ? '' : '6자리 숫자를 입력해 주세요',
+    agree: v => v ? '' : '이용약관과 개인정보 처리방침에 동의해 주세요',
+    age14: v => v ? '' : '만 14세 이상만 가입할 수 있어요',
   };
 
   const setError = (field, text) => {
@@ -31,7 +33,8 @@
   };
   const check = field => {
     const rule = rules[field.dataset.field];
-    const text = rule ? rule(input(field.dataset.field).value) : '';
+    const el = input(field.dataset.field);
+    const text = rule ? rule(el.type === 'checkbox' ? el.checked : el.value) : '';  // 체크 칸은 켜짐 여부로
     setError(field, text);
     return !text;
   };

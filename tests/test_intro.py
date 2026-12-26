@@ -40,6 +40,8 @@ async def test_landing_drops_the_demo_pill_and_keeps_every_cta(api):
     assert 'href="/signup"' in html and "무료로 시작하기" in html
     assert 'href="/login"' in html and "이미 계정이 있어요" in html
     assert 'data-install="ios"' in html and 'id="iosSheet"' in html
+    # 아이폰은 앱을 받는 게 아니라 홈 화면에 추가한다 — 버튼 이름도 그렇게
+    assert "iPhone에 추가" in html and "iOS 다운로드" not in html
     assert 'href="/static/haedok.apk"' in html and 'data-install="android"' in html
     assert 'href="/guide"' in html and 'href="/intro"' not in html
 
@@ -71,7 +73,7 @@ async def test_nav_marks_the_current_page(api, path, label):
     for text in ("사용법", "Docs", "Developer", "로그인"):
         assert text in nav
     if label is None:  # 첫 화면은 로고가 지금 페이지
-        assert 'class="pn-home" href="/" aria-label="해독 첫 화면" aria-current="page"' in nav
+        assert 'class="pn-home" href="/" aria-label="偕讀 해독 첫 화면" aria-current="page"' in nav
         assert current == [""]
     else:
         assert current == [label]
@@ -128,7 +130,7 @@ async def test_swagger_moved_off_docs(api):
 async def test_auth_pages_draw_the_cover_wall_from_local_covers(api, path):
     async with api(upstream) as c:
         html = (await c.get(path)).text
-    assert '<link rel="stylesheet" href="/static/auth.css">' in html
+    assert re.search(r'<link rel="stylesheet" href="/static/auth\.css\?v=[0-9a-f]+">', html)
     wall = html[html.index('<div class="aw">') : html.index('<i class="auth-glass">')]
     covers = re.findall(r'<img src="([^"]+)"', wall)
     assert covers and all(src.startswith("/static/covers/showcase/") for src in covers)

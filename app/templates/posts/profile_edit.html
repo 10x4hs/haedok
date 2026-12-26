@@ -1,7 +1,7 @@
 {% extends "app.html" %}
 {% from "posts/_parts.html" import face %}
 {% block title %}프로필 편집 — 偕讀 해독{% endblock %}
-{% block head_extra %}<link rel="stylesheet" href="/static/posts.css">{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ static_url('posts.css') }}">{% endblock %}
 {% block heading %}<small><a href="/profile">‹ 내 프로필</a></small>프로필 편집{% endblock %}
 {% block main %}
 <div class="ps ps-profile ps-edit">
@@ -18,5 +18,5 @@
     <button class="btn primary wide">저장</button>
   </form>
 </div>
-<script src="/static/posts.js" defer></script>
+<script src="{{ static_url('posts.js') }}" defer></script>
 {% endblock %}
