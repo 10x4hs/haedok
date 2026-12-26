@@ -30,7 +30,7 @@ seq	kind	file	note
 29	text	sections/029-text.txt	백엔드는 FastAPI 위에 화면 라우트와 JSON API를 두고, 규칙
 30	heading2	sections/030-h2-2-4.txt	2.4 AI · 데이터 – 한지석 · 김예준
 31	text	sections/031-text.txt	퍼블릭 도메인 고전 1,376권의 카탈로그와 본문을 쪽으로 나누는 규칙을
-32	heading2	sections/032-h2-2-5.txt	2.5 조사 · 브레인스토밍 – 한지석
+32	heading2	sections/032-h2-2-5.txt	2.5 제품 리서치 · 근거 검증 – 한지석
 33	text	sections/033-text.txt	비슷한 서비스와 독서 실태 자료를 조사해 문제 정의를 뒷받침했다. 기능 
 34	heading2	sections/034-h2-2-6.txt	2.6 배포 · 운영 · QA – 김예준
 35	text	sections/035-text.txt	Vercel 서버리스 함수와 Neon PostgreSQL로 운영하며, m
@@ -89,13 +89,16 @@ seq	kind	file	note
 88	text	sections/087b-text.txt	브랜치 관리 · 유지보수 · 확장성
 89	heading2	sections/088-h2-3-7.txt	3.7 프로젝트 진행 시 AI 활용
 90	text	sections/089-text.txt	결론: 해독의 코드 대부분은 PM의 지시 아래 AI 코딩 도구(Claud
-91	caption	sections/090-caption-tab8.txt	표 8. 개발에 쓴 관문과 근거
-92	table	tables/091-tab8.tsv	표 8. 개발에 쓴 관문과 근거 (6행 × 3열)
-93	text	sections/092-text.txt	이 관문들은 공개된 권고와 같은 방향이다. Claude Code 문서는 
-94	heading1	sections/093-h1-4.txt	Ⅳ. 결론 및 제언
-95	heading2	sections/094-h2-4-1.txt	4.1 결론
-96	text	sections/095-text.txt	해독은 공정한 진도와 스포일러 보호를 서버의 규칙으로 구현했고, 운영까지
-97	heading2	sections/096-h2-4-2.txt	4.2 제언
-98	text	sections/097-text.txt	첫째, 운영의 빈칸을 이번 주에 채운다. 샘플 독자를 넣고, 로그인한 세
-99	heading1	sections/098-h1-ref.txt	참고 자료
-100	text	sections/099-text.txt	• [D1] Ubl, M. (2020). Design Docs at Go
+91	figure	figures/089c-fig13.png	그림 13. 관문 카드
+92	caption	sections/089d-caption-fig13.txt	그림 13. 모든 변경이 지나는 관문
+93	text	sections/089b-text.txt	개발 방식은 명세 주도 개발(SDD)…
+94	caption	sections/090-caption-tab8.txt	표 8. 개발에 쓴 관문과 근거
+95	table	tables/091-tab8.tsv	표 8. 개발에 쓴 관문과 근거 (6행 × 3열)
+96	text	sections/092-text.txt	이 관문들은 공개된 권고와 같은 방향이다. Claude Code 문서는 
+97	heading1	sections/093-h1-4.txt	Ⅳ. 결론 및 제언
+98	heading2	sections/094-h2-4-1.txt	4.1 결론
+99	text	sections/095-text.txt	해독은 공정한 진도와 스포일러 보호를 서버의 규칙으로 구현했고, 운영까지
+100	heading2	sections/096-h2-4-2.txt	4.2 제언
+101	text	sections/097-text.txt	첫째, 운영의 빈칸을 이번 주에 채운다. 샘플 독자를 넣고, 로그인한 세
+102	heading1	sections/098-h1-ref.txt	참고 자료
+103	text	sections/099-text.txt	• [D1] Ubl, M. (2020). Design Docs at Go
