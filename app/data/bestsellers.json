@@ -1,18 +1,7 @@
 {
  "source": "Yes24 분야별 베스트 (소설·인문·에세이)",
- "updated": "2026-12-23",
+ "updated": "2026-12-26",
  "books": [
-  {
-   "id": "y257435",
-   "title": "싯다르타",
-   "author": "헤르만 헤세",
-   "publisher": "민음사",
-   "price": 7200,
-   "cover": "https://image.yes24.com/goods/257435/XL",
-   "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=EBook&SearchWord=%EC%8B%AF%EB%8B%A4%EB%A5%B4%ED%83%80",
-   "rank": 1,
-   "category": "소설"
-  },
   {
    "id": "y8759796",
    "title": "모순",
@@ -21,6 +10,17 @@
    "price": 11700,
    "cover": "https://image.yes24.com/goods/8759796/XL",
    "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=EBook&SearchWord=%EB%AA%A8%EC%88%9C",
+   "rank": 1,
+   "category": "소설"
+  },
+  {
+   "id": "y257435",
+   "title": "싯다르타",
+   "author": "헤르만 헤세",
+   "publisher": "민음사",
+   "price": 7200,
+   "cover": "https://image.yes24.com/goods/257435/XL",
+   "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=EBook&SearchWord=%EC%8B%AF%EB%8B%A4%EB%A5%B4%ED%83%80",
    "rank": 2,
    "category": "소설"
   },
