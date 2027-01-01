@@ -1,6 +1,6 @@
 {
  "source": "Yes24 분야별 베스트 (소설·인문·에세이)",
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "books": [
   {
    "id": "y8759796",
@@ -36,17 +36,6 @@
    "category": "소설"
   },
   {
-   "id": "y197648352",
-   "title": "서늘한 대화",
-   "author": "정재승",
-   "publisher": "어크로스",
-   "price": 19800,
-   "cover": "https://image.yes24.com/goods/197648352/XL",
-   "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=EBook&SearchWord=%EC%84%9C%EB%8A%98%ED%95%9C+%EB%8C%80%ED%99%94",
-   "rank": 1,
-   "category": "인문"
-  },
-  {
    "id": "y125085536",
    "title": "쇼펜하우어 인생수업 (30만 부 기념 개정증보판)",
    "author": "아르투어 쇼펜하우어",
@@ -54,6 +43,17 @@
    "price": 15750,
    "cover": "https://image.yes24.com/goods/125085536/XL",
    "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=EBook&SearchWord=%EC%87%BC%ED%8E%9C%ED%95%98%EC%9A%B0%EC%96%B4+%EC%9D%B8%EC%83%9D%EC%88%98%EC%97%85+%2830%EB%A7%8C+%EB%B6%80+%EA%B8%B0%EB%85%90+%EA%B0%9C%EC%A0%95%EC%A6%9D%EB%B3%B4%ED%8C%90%29",
+   "rank": 1,
+   "category": "인문"
+  },
+  {
+   "id": "y197648352",
+   "title": "서늘한 대화",
+   "author": "정재승",
+   "publisher": "어크로스",
+   "price": 19800,
+   "cover": "https://image.yes24.com/goods/197648352/XL",
+   "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=EBook&SearchWord=%EC%84%9C%EB%8A%98%ED%95%9C+%EB%8C%80%ED%99%94",
    "rank": 2,
    "category": "인문"
   },
