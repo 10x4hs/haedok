@@ -13,7 +13,7 @@
 {%- endmacro %}
 
 {% block main %}
-<link rel="stylesheet" href="/static/chat.css">
+<link rel="stylesheet" href="{{ static_url('chat.css') }}">
 <div class="ch-scope ch-friends">
 {% if msg %}<p class="form-ok" role="status">{{ msg }}</p>{% endif %}
 {% if err %}<p class="form-err" role="alert">{{ err }}</p>{% endif %}

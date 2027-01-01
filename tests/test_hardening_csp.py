@@ -162,7 +162,7 @@ async def test_signup_verify_page_has_nonced_scripts(api):
                 "nickname": "독자",
                 "email": "v@example.com",
                 "password": "password123",
-                "password_confirm": "password123",
+                "password_confirm": "password123", "agree": "on", "age14": "on",
                 "csrf": token,
             },
         )

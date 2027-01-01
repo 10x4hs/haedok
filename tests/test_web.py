@@ -176,7 +176,8 @@ def test_catalog_has_no_duplicate_titles():
 
 
 async def test_profile_nickname_and_photo(api):
-    jpeg = b"\xff\xd8\xff\xe0" + b"0" * 2000
+    from app.services.post_photos import strip_jpeg
+    from tests.test_post_photos import TINY as jpeg  # 진짜 JPEG — 서버가 마커를 검사하고 메타데이터를 걷는다
     async with api(upstream) as c, api(upstream) as other:
         await signup(c, email="me@example.com", nickname="처음이름")
         page = await c.get("/me")
@@ -197,7 +198,8 @@ async def test_profile_nickname_and_photo(api):
         empty = await c.post("/me/profile", data={"csrf": token, "nickname": "   "})
         anon = await other.get(src)
     assert r.headers["location"] == "/me?saved=1" and "새이름" in me.text
-    assert img.status_code == 200 and img.content == jpeg and img.headers["content-type"] == "image/jpeg"
+    assert img.status_code == 200 and img.content == strip_jpeg(jpeg).data
+    assert img.headers["content-type"] == "image/jpeg"
     assert "error=" in bad.headers["location"] and "error=" in empty.headers["location"]
     assert anon.status_code == 303  # 로그인해야 볼 수 있다
 

@@ -25,7 +25,7 @@ async def start(c: httpx.AsyncClient) -> str:
             "nickname": "새독자",
             "email": EMAIL,
             "password": "password123",
-            "password_confirm": "password123",
+            "password_confirm": "password123", "agree": "on", "age14": "on",
             "csrf": token,
         },
     )
@@ -165,7 +165,7 @@ async def test_failed_mail_shows_error_and_next_try_resends(api, session_factory
     async with api(upstream) as c:
         token = await csrf_of(c)
         form = {"nickname": "새독자", "email": EMAIL, "password": "password123",
-                "password_confirm": "password123", "csrf": token}
+                "password_confirm": "password123", "agree": "on", "age14": "on", "csrf": token}
         r = await c.post("/signup", data=form)
         assert r.status_code == 200 and "인증 메일을 보내지 못했어요" in r.text
         assert EMAIL not in SENT_CODES

@@ -6,7 +6,7 @@
 {# 아래 막대(휴대폰 4칸) · 왼쪽 레일(데스크톱, 나 포함) — 칸은 app/nav.py 가 정한다 #}
 {% set items = nav_items(request, user if user is defined else None, path if path is defined else request.url.path) %}
 {% set me_item = items|selectattr('key', 'equalto', 'me')|first %}
-<link rel="stylesheet" href="/static/nav.css">
+<link rel="stylesheet" href="{{ static_url('nav.css') }}">
 <div class="phone">
   <header class="top">
     <h1 class="top-title">{% block heading %}{% endblock %}</h1>
@@ -33,6 +33,6 @@
   </nav>
 </div>
 {% include "_customize.html" %}
-<script src="/static/app.js"></script>
-<script src="/static/nav.js" defer></script>
+<script src="{{ static_url('app.js') }}"></script>
+<script src="{{ static_url('nav.js') }}" defer></script>
 {% endblock %}

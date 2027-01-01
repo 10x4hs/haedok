@@ -2,17 +2,23 @@
 
 DB의 rooms / room_members 테이블을 그대로 쓴다. 점수는 체류시간 검증을 통과한 청크 수라서
 넘기기만 해서는 올라가지 않는다.
+
+멤버 관리: 방장은 멤버를 내보낼 수 있고(room_bans — 같은 방에 다시 못 들어온다), 방장이 아닌 멤버는
+스스로 나간다(다시 들어올 수 있다). 방장은 나갈 수 없다 — 방을 넘기거나 지우는 기능이 없어서,
+나가면 아무도 관리하지 않는 방이 남는다(모집 게시판의 '방장은 나갈 수 없어요'와 같은 규칙).
+나가거나 내보내져도 그 사람이 남긴 문장 · 채팅은 지우지 않는다(채팅 방과 같은 규칙).
 """
 
 import datetime as dt
 import secrets
 from dataclasses import dataclass
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Book, LibraryEntry, RacePresence, RaceQuote, Room, RoomMember, User
+from app.models import Book, LibraryEntry, RacePresence, RaceQuote, Room, RoomBan, RoomMember, User
+from app.models_board import RecruitPost
 from app.services.palette import color_for
 
 # 헷갈리는 글자(0/O, 1/I/L)를 뺀 코드 문자
@@ -23,6 +29,7 @@ MAX_MEMBERS = 8
 PRESENCE_TTL = dt.timedelta(seconds=30)  # 이보다 오래 소식이 없으면 '지금 읽는 중'에서 뺀다
 MAX_QUOTE = 280
 QUOTE_FEED = 50
+BANNED_MSG = "방장이 내보낸 대결방이라 다시 들어갈 수 없어요"
 
 
 def clock() -> dt.datetime:
@@ -94,10 +101,16 @@ async def member_count(session: AsyncSession, room: Room) -> int:
     return await session.scalar(select(func.count()).where(RoomMember.room_id == room.id)) or 0
 
 
+async def is_banned(session: AsyncSession, room: Room, user_id: int) -> bool:
+    return await session.get(RoomBan, (room.id, user_id)) is not None
+
+
 async def join(session: AsyncSession, room: Room, user: User) -> str | None:
-    """참가시키고 None, 못 하면 이유를 돌려준다."""
+    """참가시키고 None, 못 하면 이유를 돌려준다. 초대 코드와 모집 게시판이 같이 쓴다."""
     if await is_member(session, room, user.id):
         return None
+    if await is_banned(session, room, user.id):
+        return BANNED_MSG
     if is_over(room):
         return "이미 끝난 대결이에요"
     if await member_count(session, room) >= MAX_MEMBERS:
@@ -108,6 +121,52 @@ async def join(session: AsyncSession, room: Room, user: User) -> str | None:
     except IntegrityError:
         await session.rollback()
     return None
+
+
+class RoomError(ValueError):
+    """멤버 관리 거절. status 403 은 방장이 아닌 사람이 방장 일을 하려 한 것(화면에는 버튼이 없다)."""
+
+    def __init__(self, message: str, status: int = 400) -> None:
+        super().__init__(message)
+        self.message, self.status = message, status
+
+
+async def _drop(session: AsyncSession, room_id: int, user_id: int) -> None:
+    """한 사람을 방에서 뺀다 — 순위 · 지금 읽는 중에서 빠지고, 남긴 문장 · 채팅은 그대로 둔다."""
+    for model in (RacePresence, RoomMember):
+        await session.execute(delete(model).where(model.room_id == room_id, model.user_id == user_id))
+    # 모집 글로 연 방이면 비는 자리를 돌려준다(app/services/board.py 의 _resync 와 같은 규칙)
+    actual = select(func.count()).where(RoomMember.room_id == room_id).scalar_subquery()
+    await session.execute(
+        update(RecruitPost)
+        .where(RecruitPost.room_id == room_id)
+        .values(seats=actual)
+        .execution_options(synchronize_session=False)
+    )
+
+
+async def leave(session: AsyncSession, room: Room, user: User) -> None:
+    """방장이 아닌 멤버가 스스로 나간다. 초대 코드로 다시 들어올 수 있다."""
+    if room.owner_id == user.id:
+        raise RoomError("방장은 나갈 수 없어요. 대신 다른 사람을 내보낼 수 있어요")
+    await _drop(session, room.id, user.id)
+    await session.commit()
+
+
+async def kick(session: AsyncSession, room: Room, owner: User, user_id: int) -> User:
+    """방장이 멤버를 내보낸다. 내보낸 사람은 이 방에 다시 들어오지 못한다(room_bans)."""
+    if room.owner_id != owner.id:
+        raise RoomError("방장만 내보낼 수 있어요", 403)
+    if user_id == owner.id:
+        raise RoomError("방장은 내보낼 수 없어요")
+    target = await session.get(User, user_id)
+    if target is None or not await is_member(session, room, user_id):
+        raise RoomError("이 방에 없는 사람이에요")
+    await _drop(session, room.id, user_id)
+    if not await is_banned(session, room, user_id):
+        session.add(RoomBan(room_id=room.id, user_id=user_id))
+    await session.commit()
+    return target
 
 
 def is_over(room: Room) -> bool:

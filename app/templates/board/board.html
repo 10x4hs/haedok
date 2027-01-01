@@ -4,7 +4,7 @@
 {% block heading %}커뮤니티{% endblock %}
 {% block top_extra %}{% include "_community.html" %}{% endblock %}
 {% block main %}
-<link rel="stylesheet" href="/static/racelist.css">
+<link rel="stylesheet" href="{{ static_url('racelist.css') }}">
 <div class="rl">
 {% if msg %}<p class="form-ok" role="status">{{ msg }}</p>{% endif %}
 {% if error %}<p class="form-err" role="alert">{{ error }}</p>{% endif %}

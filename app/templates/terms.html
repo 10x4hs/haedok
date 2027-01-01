@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% from "_public.html" import public_head, public_nav, public_footer %}
+{% block title %}이용약관 — 偕讀 해독{% endblock %}
+{% block description %}해독(偕讀)을 함께 쓰는 약속: 가입, 게시물, 금지 행동, 신고와 임시조치, 저작권 침해 신고, 서비스 변경.{% endblock %}
+{% block body_class %}landing pub{% endblock %}
+{% block head_extra %}{{ public_head() }}{% endblock %}
+
+{% block body %}
+{{ public_nav('terms', signed_in) }}
+
+<main id="main" class="pub-wrap docs legal">
+    <header class="page-head">
+      <h1>이용약관</h1>
+      <p>해독(偕讀, 이하 ‘해독’)을 함께 쓰기 위한 약속이에요. 해독은 학생 팀이 운영하는 무료 공개 베타예요. 시행일 {{ legal.version }}.</p>
+    </header>
+    <nav class="toc" aria-labelledby="toc-h">
+      <h2 id="toc-h" class="toc-h">이 문서에서</h2>
+      <ol>
+        <li><a href="#account">가입과 계정</a></li>
+        <li><a href="#posts">게시물의 권리</a></li>
+        <li><a href="#rules">하면 안 되는 일</a></li>
+        <li><a href="#report">신고와 임시조치</a></li>
+        <li><a href="#copyright">저작권 침해 신고</a></li>
+        <li><a href="#limits">이용 제한</a></li>
+        <li><a href="#service">서비스의 변경과 중단</a></li>
+        <li><a href="#liability">책임</a></li>
+        <li><a href="#etc">약관 변경과 문의</a></li>
+      </ol>
+    </nav>
+
+    <section id="account" aria-labelledby="h-account">
+      <h2 id="h-account">가입과 계정</h2>
+      <ul class="rules">
+        <li><b>만 14세 이상만 가입해요.</b> 만 14세 미만이 가입한 것을 알게 되면 계정을 지워요.</li>
+        <li><b>한 사람, 한 계정.</b> 다른 사람의 이메일로 가입하거나 계정을 빌려주고 팔면 안 돼요.</li>
+        <li><b>비밀번호는 내가 지켜요.</b> 다른 사람이 내 계정을 쓴 것 같으면 바로 비밀번호를 바꾸고 알려 주세요.</li>
+        <li><b>언제든 탈퇴할 수 있어요.</b> 설정에서 탈퇴하면 계정과 내 정보를 바로 지워요. 자세한 내용은 <a href="/privacy">개인정보 처리방침</a>에 있어요.</li>
+        <li><b>샘플 독자.</b> ‘샘플’ 표시가 붙은 계정은 해독이 만든 예시 계정이에요. 실제 사람이 아니에요.</li>
+      </ul>
+    </section>
+
+    <section id="posts" aria-labelledby="h-posts">
+      <h2 id="h-posts">게시물의 권리</h2>
+      <ul class="rules">
+        <li><b>내 글과 사진은 내 것이에요.</b> 감상, 게시물, 사진, 댓글, 채팅의 저작권은 쓴 사람에게 있어요.</li>
+        <li><b>해독이 쓰는 범위.</b> 해독은 내가 고른 공개 범위 안에서 게시물을 보여 주는 데에만 써요. 광고나 다른 서비스에 쓰지 않아요.</li>
+        <li><b>지우면 멈춰요.</b> 내 게시물을 지우거나 탈퇴하면 더 이상 보여 주지 않아요. 지운 원문은 신고 처리를 위해 30일 뒤에 완전히 지워요.</li>
+      </ul>
+    </section>
+
+    <section id="rules" aria-labelledby="h-rules">
+      <h2 id="h-rules">하면 안 되는 일</h2>
+      <ul class="rules">
+        <li><b>다른 사람을 해치는 글.</b> 욕설, 괴롭힘, 협박, 혐오 표현, 거짓 사실로 명예를 훼손하는 글</li>
+        <li><b>사생활 침해.</b> 다른 사람의 연락처, 사진, 개인정보를 허락 없이 올리는 일</li>
+        <li><b>청소년에게 해로운 것.</b> 음란물, 폭력적인 내용, 도박, 불법촬영물</li>
+        <li><b>저작권 침해.</b> 저작권이 있는 책 본문이나 사진을 허락 없이 올리는 일</li>
+        <li><b>서비스를 망가뜨리는 일.</b> 도배, 자동 프로그램으로 가입·글쓰기·수집, 보안을 뚫으려는 시도, 진도 인정을 속이는 일</li>
+        <li><b>법을 어기는 일.</b> 그 밖에 법으로 금지된 정보를 올리는 일</li>
+      </ul>
+    </section>
+
+    <section id="report" aria-labelledby="h-report">
+      <h2 id="h-report">신고와 임시조치</h2>
+      <p>정보통신망법 제44조의2에 따라 이렇게 처리해요.</p>
+      <ul class="rules">
+        <li><b>신고하기.</b> 게시물, 댓글, 감상, 채팅, 사용자의 메뉴에서 ‘신고’를 누르거나 <a href="mailto:{{ legal.contact }}">{{ legal.contact }}</a>로 알려 주세요. 사생활 침해나 명예훼손이면 침해받은 사람이 직접 요청할 수 있어요.</li>
+        <li><b>삭제 또는 임시조치.</b> 권리 침해가 분명하면 지워요. 판단하기 어렵거나 다툼이 예상되면 최대 30일 동안 보이지 않게 가려요(임시조치).</li>
+        <li><b>알려 드려요.</b> 조치한 뒤 신고한 사람과 글쓴이에게 알려요. 글쓴이는 이의를 제기할 수 있어요.</li>
+        <li><b>사람이 판단해요.</b> 자동 필터만으로 계정을 정지하지 않아요.</li>
+      </ul>
+    </section>
+
+    <section id="copyright" aria-labelledby="h-copyright">
+      <h2 id="h-copyright">저작권 침해 신고</h2>
+      <p>저작권법 제103조에 따른 복제·전송 중단 요청은 <a href="mailto:{{ legal.contact }}">{{ legal.contact }}</a>로 받아요(담당: {{ legal.officer }}).</p>
+      <ul class="rules">
+        <li><b>요청.</b> 권리자는 침해된 저작물, 해독 안의 위치(주소), 권리자임을 보여 주는 자료를 보내 주세요.</li>
+        <li><b>즉시 중단.</b> 요청을 받으면 바로 그 게시물을 보이지 않게 하고, 권리자와 게시자에게 알려요.</li>
+        <li><b>재개 요청.</b> 게시자가 정당한 권리가 있음을 보여 주며 재개를 요청하면, 재개 예정일을 권리자에게 알리고 그날 다시 보여요. 그 전에 권리자가 소송을 냈다고 알리면 재개하지 않아요.</li>
+        <li><b>책 본문.</b> 해독이 제공하는 책은 저작권 보호 기간이 끝난 작품이에요. 보호 기간이 남은 작품을 발견하면 알려 주세요. 확인하는 대로 내려요.</li>
+      </ul>
+    </section>
+
+    <section id="limits" aria-labelledby="h-limits">
+      <h2 id="h-limits">이용 제한</h2>
+      <p>하면 안 되는 일을 하면 게시물을 지우거나 계정을 지울 수 있어요. 무거운 조치는 먼저 알리고 이유를 설명해요. 조치에 이의가 있으면 문의 주소로 알려 주세요.</p>
+    </section>
+
+    <section id="service" aria-labelledby="h-service">
+      <h2 id="h-service">서비스의 변경과 중단</h2>
+      <ul class="rules">
+        <li><b>무료 베타.</b> 해독은 지금 무료예요. 기능은 바뀌거나 빠질 수 있어요.</li>
+        <li><b>미리 알려요.</b> 서비스를 끝내거나 중요한 기능을 없앨 때는 30일 전에 알려요. 요청하면 끝나기 전에 내 기록을 받을 수 있게 도와요.</li>
+        <li><b>잠시 멈출 수 있어요.</b> 점검이나 장애로 잠시 쓸 수 없을 수 있어요.</li>
+      </ul>
+    </section>
+
+    <section id="liability" aria-labelledby="h-liability">
+      <h2 id="h-liability">책임</h2>
+      <ul class="rules">
+        <li><b>이용자끼리의 일.</b> 이용자 사이에 생긴 다툼은 당사자가 풀어야 해요. 해독은 신고 처리로 돕고, 해독의 잘못이 있으면 그만큼 책임져요.</li>
+        <li><b>AI의 답.</b> AI 기능의 답은 틀릴 수 있어서 참고용이에요.</li>
+        <li><b>해독의 잘못.</b> 해독의 고의나 중대한 과실로 생긴 손해는 해독이 책임져요.</li>
+      </ul>
+    </section>
+
+    <section id="etc" aria-labelledby="h-etc">
+      <h2 id="h-etc">약관 변경과 문의</h2>
+      <ul class="rules">
+        <li><b>바꿀 때.</b> 약관을 바꾸면 시행 7일 전에, 이용자에게 불리하면 30일 전에 알려요.</li>
+        <li><b>문의.</b> <a href="mailto:{{ legal.contact }}">{{ legal.contact }}</a> (운영: {{ legal.officer }})</li>
+        <li><b>준거법.</b> 이 약관은 대한민국 법을 따라요.</li>
+      </ul>
+    </section>
+</main>
+{{ public_footer() }}
+{% endblock %}

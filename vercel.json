@@ -11,5 +11,11 @@
       "includeFiles": "app/{templates,static,data}/**",
       "excludeFiles": "{tests/**,docs/**,scripts/**,public/**/*.mp4,**/*.apk}"
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/internal/cron/purge",
+      "schedule": "0 18 * * *"
+    }
+  ]
 }

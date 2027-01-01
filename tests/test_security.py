@@ -103,7 +103,7 @@ async def test_logout_invalidates_copied_cookie(api):
 
 async def test_avatar_only_visible_to_self_and_race_mates(api):
     """L3: 같은 대결방이 아닌 사람의 사진은 받을 수 없다."""
-    jpeg = b"\xff\xd8\xff\xe0" + b"0" * 500
+    from tests.test_post_photos import TINY as jpeg  # 진짜 JPEG — 깨진 JPEG는 서버가 거절한다
     async with api(upstream) as a, api(upstream) as stranger:
         await signup(a, email="a@example.com")
         await signup(stranger, email="s@example.com")

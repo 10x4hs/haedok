@@ -436,3 +436,14 @@ async def test_row_draws_seats_and_known_mark_only_when_true(api, session_factor
         await b.post(f"/together/{pid}/join", data={"csrf": csrf((await b.get(f"/together/{pid}")).text)})
         full = (await a.get("/community/together")).text
         assert 'aria-label="3명 중 3명, 자리가 다 찼어요"' in full and 'class="rl-seat"' not in full
+
+
+async def test_recruit_post_counts_toward_the_daily_import_cap(api, session_factory, board_on, monkeypatch):
+    """모집 글로 새 책을 가져와도 하루 가져오기 상한을 센다(우회 경로 막기)."""
+    from app.services import books as book_service
+
+    monkeypatch.setattr(book_service, "IMPORT_DAILY_LIMIT", 0)
+    async with api(upstream) as host:
+        await signup(host, email="host@example.com", nickname="호스트")
+        r = await make_post(host)
+    assert r.status_code == 429 and "내일" in r.text

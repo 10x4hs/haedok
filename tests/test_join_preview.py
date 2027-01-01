@@ -61,7 +61,7 @@ async def test_next_survives_signup_verify_and_first_run_card_shows(api):
                 "nickname": "친구",
                 "email": "friend@example.com",
                 "password": "password123",
-                "password_confirm": "password123",
+                "password_confirm": "password123", "agree": "on", "age14": "on",
                 "csrf": token,
             },
         )
@@ -90,7 +90,7 @@ async def test_next_accepts_only_relative_paths(api):
                     "nickname": "독자",
                     "email": "reader@example.com",
                     "password": "password123",
-                    "password_confirm": "password123",
+                    "password_confirm": "password123", "agree": "on", "age14": "on",
                     "csrf": token,
                 },
             )

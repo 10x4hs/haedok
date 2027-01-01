@@ -119,7 +119,7 @@ def test_reader_uses_one_live_channel_with_fallback():
     page = (ROOT / "app/templates/reader.html").read_text()
     assert "new WebSocket" not in reader and "haedokLive" in reader
     assert "function haedokLive" in presence
-    assert page.index("/static/presence.js") < page.index("/static/reader.js")
+    assert page.index("static_url('presence.js')") < page.index("static_url('reader.js')")
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node 가 없으면 건너뛴다")

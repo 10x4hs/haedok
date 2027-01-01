@@ -16,7 +16,16 @@
   <p class="caps" data-caps hidden>Caps Lock이 켜져 있어요</p>
   {% endcall %}
   {{ field('password_confirm', '비밀번호 확인', 'password', '', e.get('password_confirm', ''), 'new-password', attrs='minlength="8" required') }}
-  <p class="auth-terms">가입하면 해독의 <b>이용약관</b>과 <b>개인정보 처리방침</b>에 동의하게 돼요. 이메일은 로그인과 인증에만 써요.</p>
+  {#- 필수 동의 두 개(약관·처리방침 / 만 14세 이상). 문서 링크는 새 탭으로 — 쓰던 칸을 잃지 않게 #}
+  {%- for name, text in [('agree', none), ('age14', '만 14세 이상이에요 (필수)')] %}
+  <div class="af af-check{% if e.get(name) %} has-err{% endif %}" data-field="{{ name }}">
+    <label class="check"><input id="{{ name }}" name="{{ name }}" type="checkbox" value="on" required aria-describedby="{{ name }}-err"
+      {%- if e.get(name) %} aria-invalid="true"{% endif %}{% if form and form[name] %} checked{% endif %}>
+      <span>{% if text %}{{ text }}{% else %}<a href="/terms" target="_blank" rel="noopener">이용약관</a>과 <a href="/privacy" target="_blank" rel="noopener">개인정보 처리방침</a>에 동의해요 (필수){% endif %}</span></label>
+    <p class="af-err" id="{{ name }}-err" aria-live="polite">{{ e.get(name, '') }}</p>
+  </div>
+  {%- endfor %}
+  <p class="auth-terms">이메일은 로그인과 계정 안내에만 써요.</p>
   {{ submit('인증 코드 받기', '메일 보내는 중…') }}
 </form>
 {% endblock %}

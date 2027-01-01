@@ -1,0 +1,7 @@
+{#- 화면 요청(브라우저 이동)에서 난 400·403·405·413·422·429 — JSON 글자 대신 안내 화면 #}
+{% extends "errors/_base.html" %}
+{% block title %}{{ heading }} — 偕讀 해독{% endblock %}
+{% block code %}{{ status }}{% endblock %}
+{% block heading %}{{ heading }}{% endblock %}
+{% block message %}{{ message }}{% endblock %}
+{% block actions %}{% if back %}<a class="btn primary" href="{{ back }}">이전 화면으로</a> {% endif %}<a class="btn{% if not back %} primary{% endif %}" href="/">처음으로</a>{% endblock %}

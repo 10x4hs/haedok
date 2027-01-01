@@ -21,6 +21,22 @@ jobs:
       - run: uv run ruff check .
       - run: uv run pytest -q
 
+  # 알려진 취약점(PyPI Advisory DB · OSV)이 있는 의존성을 막는다.
+  # 고칠 버전이 아직 없는 권고가 나오면: 쓰는 경로가 없는지 확인하고, 그 줄에
+  #   --ignore-vuln <GHSA-… 또는 PYSEC-…>   # 이유 · 다시 볼 날짜
+  # 를 붙인다(전체를 끄지 않는다). Dependabot이 고친 버전을 올리면 그 줄을 지운다.
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: pip-audit — 배포 의존성(requirements.txt, Vercel·Docker가 설치)
+        run: uvx pip-audit@2.10.1 -r requirements.txt --no-deps --disable-pip --progress-spinner off
+      - name: pip-audit — 개발 의존성까지(uv.lock)
+        run: |
+          uv export --locked --extra dev --no-hashes --no-emit-project --quiet > /tmp/lock-requirements.txt
+          uvx pip-audit@2.10.1 -r /tmp/lock-requirements.txt --no-deps --disable-pip --progress-spinner off
+
   migrations:
     runs-on: ubuntu-latest
     services:

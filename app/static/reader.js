@@ -398,6 +398,7 @@ function openSheet(anchor, quote) {
 function closeSheet() { $('react').hidden = true; document.body.classList.remove('locked'); }
 $('react').addEventListener('click', e => { if (e.target.id === 'react' || e.target.closest('[data-close]')) closeSheet(); });
 
+const reportedReactions = new Set();   // 이번에 신고한 반응 — 목록을 다시 그려도 '신고함'으로 둔다
 function renderSheetList() {
   const list = reacts.items.filter(x => x.anchor === sheetAnchor);
   $('reactList').innerHTML = list.length ? '' : '<li class="muted">아직 반응이 없어요. 첫 반응을 남겨 보세요.</li>';
@@ -410,6 +411,18 @@ function renderSheetList() {
       del.setAttribute('aria-label', '이 반응 삭제');
       del.onclick = () => removeReaction(x.id, del);
       li.appendChild(del);
+    } else if (window.haedokReport) {                     // 남의 반응은 신고할 수 있다(report.js)
+      const rep = document.createElement('button');
+      rep.type = 'button'; rep.className = 'r-del rp-btn';
+      rep.textContent = reportedReactions.has(x.id) ? '신고함' : '신고';
+      rep.disabled = reportedReactions.has(x.id);
+      rep.setAttribute('aria-label', `${x.nickname}님의 반응 신고`);
+      rep.onclick = () => window.haedokReport(rep, `/api/v1/books/${bookId}/reactions/${x.id}/report`, (text, kind) => {
+        if (kind === 'success') reportedReactions.add(x.id);
+        $('reactMsg').textContent = text;
+        toast(text, kind);
+      }, li.querySelector('div'));
+      li.appendChild(rep);
     }
     li.querySelector('.avatar').textContent = x.nickname.slice(0, 1);
     li.querySelector('b').textContent = x.mine ? `${x.nickname} (나)` : x.nickname;

@@ -4,9 +4,9 @@
 {% block body_class %}app ai-page{% endblock %}
 {% block heading %}<small><a href="/profile">‹ 나</a></small>{{ r.month.label }} 독서{% endblock %}
 {% block main %}
-<link rel="stylesheet" href="/static/ai-shop.css">
-<link rel="stylesheet" href="/static/ai.css">
-<script src="/static/ai-page.js" defer></script>
+<link rel="stylesheet" href="{{ static_url('ai-shop.css') }}">
+<link rel="stylesheet" href="{{ static_url('ai.css') }}">
+<script src="{{ static_url('ai-page.js') }}" defer></script>
 <div class="ai-recap">
   <nav class="ai-months" aria-label="달 고르기">
     <a class="ai-ghost" href="/me/recap?month={{ prev.key }}" aria-label="{{ prev.label }}">‹ {{ prev.month }}월</a>

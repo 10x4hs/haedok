@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_sources
 from app.auth import check_csrf, current_user, require_api_user
+from app.core import ratelimit
 from app.core.config import Settings, get_settings
 from app.db.session import get_session
 from app.models import Book, User
@@ -104,7 +105,9 @@ async def import_book(
     if src is None or body.source not in FULLTEXT_SOURCES:
         raise HTTPException(400, f"'{body.source}' is not a public-domain full-text source")
     try:
-        book = await book_service.import_book(session, src, body.external_id)
+        book = await book_service.import_for(session, src, body.external_id, user.id)
+    except ratelimit.RateLimited as e:
+        raise HTTPException(429, e.message) from e
     except SourceError as e:
         raise HTTPException(422, str(e)) from e
     except httpx.HTTPError as e:

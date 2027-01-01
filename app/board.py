@@ -11,7 +11,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import admin, auth
-from app.api.deps import get_sources
+from app.api.deps import get_http_client, get_sources
 from app.core import ratelimit
 from app.core.config import get_settings
 from app.db.session import get_session
@@ -19,6 +19,7 @@ from app.models import Book, Shelf, User
 from app.models_board import RecruitPost
 from app.services import board as board_service
 from app.services import books as book_service
+from app.services import reports
 from app.services.search import FULLTEXT_SOURCES
 from app.sources.base import BookSource, SourceError
 from app.web import _render, popular
@@ -144,7 +145,9 @@ async def new_form(
     return await _new_page(request, session, user, {"book": book})
 
 
-async def _resolve_book(session: AsyncSession, sources: dict[str, BookSource], choice: str) -> Book | None:
+async def _resolve_book(
+    session: AsyncSession, sources: dict[str, BookSource], choice: str, user_id: int
+) -> Book | None:
     """폼의 책 값: b:<books.id> 또는 c:<source>:<external_id>(인기 고전 — 아직 없으면 가져온다)."""
     if choice.startswith("b:") and choice[2:].isdigit():
         return await session.get(Book, int(choice[2:]))
@@ -154,7 +157,7 @@ async def _resolve_book(session: AsyncSession, sources: dict[str, BookSource], c
         if src is None or source not in FULLTEXT_SOURCES or not external_id:
             return None
         try:
-            return await book_service.import_book(session, src, external_id)
+            return await book_service.import_for(session, src, external_id, user_id)  # 하루 가져오기 상한
         except (SourceError, httpx.HTTPError) as e:
             raise board_service.BoardError("책을 가져오지 못했어요. 잠시 뒤 다시 해 주세요") from e
     return None
@@ -179,7 +182,7 @@ async def create(
         if await board_service.open_count(session, user.id) >= board_service.MAX_OPEN_POSTS:
             # 책을 가져오기(외부 호출) 전에 먼저 막는다 — 같은 검사를 create_post가 한 번 더 한다
             raise board_service.BoardError(board_service.TOO_MANY_MSG)
-        chosen = await _resolve_book(session, sources, book)
+        chosen = await _resolve_book(session, sources, book, user.id)
         post = await board_service.create_post(session, user, chosen, pitch, pace, capacity)
     except ratelimit.RateLimited as e:
         return await _new_page(request, session, user, form, e.message, status_code=429)
@@ -282,6 +285,7 @@ async def report(
     reason: str = Form(""),
     csrf: str = Form(""),
     session: AsyncSession = Depends(get_session),
+    client: httpx.AsyncClient = Depends(get_http_client),
     user: User = Depends(auth.require_user),
 ) -> RedirectResponse:
     auth.check_csrf(request, csrf)
@@ -293,9 +297,11 @@ async def report(
         return _to(f"/together/{post_id}", error=e.message)
     post = await _post_or_404(session, post_id)
     try:
-        await board_service.report(session, post, user, reason)
+        created = await board_service.report(session, post, user, reason)
     except board_service.BoardError as e:
         return _to(f"/together/{post_id}", error=str(e))
+    if created:
+        await reports.alert(session, client, "recruit", str(request.base_url))
     return _to(f"/together/{post_id}", msg="신고를 받았어요. 운영자가 살펴볼게요")
 
 

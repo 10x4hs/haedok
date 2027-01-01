@@ -10,7 +10,7 @@
 {% block heading %}커뮤니티{% endblock %}
 {% block top_extra %}{% include "_community.html" %}{% endblock %}
 {% block main %}
-<link rel="stylesheet" href="/static/chat.css">
+<link rel="stylesheet" href="{{ static_url('chat.css') }}">
 <div class="ch-app ch-scope in-thread">
   {{ list_pane(tab, convs, unread, bubbles, current=conv.href) }}
 
@@ -142,5 +142,5 @@
   </section>
 </div>
 {{ toast_region() }}
-<script src="/static/chat.js" defer></script>
+<script src="{{ static_url('chat.js') }}" defer></script>
 {% endblock %}

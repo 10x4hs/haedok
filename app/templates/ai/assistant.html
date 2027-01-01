@@ -10,8 +10,8 @@
 </details>
 {% endblock %}
 {% block main %}
-<link rel="stylesheet" href="/static/ai-shop.css">
-<link rel="stylesheet" href="/static/ai.css">
+<link rel="stylesheet" href="{{ static_url('ai-shop.css') }}">
+<link rel="stylesheet" href="{{ static_url('ai.css') }}">
 {# 앱 셸: 머리줄은 그대로, 대화만 스크롤, 입력칸(빠른 답 포함)은 아래 막대 위에 붙는다 #}
 <section class="ai-shop" id="aiShop" aria-label="AI 서점 도우미 대화" data-turns="{{ turns|length }}">
   <div class="ai-log" id="aiLog" role="log" aria-live="polite" aria-relevant="additions" aria-label="대화" tabindex="-1">
@@ -43,5 +43,5 @@
     </form>
   </div>
 </section>
-<script src="/static/ai.js" defer></script>
+<script src="{{ static_url('ai.js') }}" defer></script>
 {% endblock %}

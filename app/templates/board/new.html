@@ -3,7 +3,7 @@
 {% block title %}같이 읽을 사람 모집하기 — 偕讀 해독{% endblock %}
 {% block heading %}<small><a href="/community/together">‹ 같이 읽기</a></small>모집 글 쓰기{% endblock %}
 {% block main %}
-<link rel="stylesheet" href="/static/board.css">
+<link rel="stylesheet" href="{{ static_url('board.css') }}">
 {% if error %}<p class="form-err" role="alert">{{ error }}</p>{% endif %}
 {% if open_count >= max_open %}<p class="form-err" role="status">모집 글은 한 번에 {{ max_open }}개까지 열 수 있어요. 지난 글을 마감하면 새로 올릴 수 있어요.</p>{% endif %}
 <form class="tg-form" method="post" action="/together">

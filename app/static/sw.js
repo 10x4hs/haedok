@@ -37,10 +37,12 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(req).catch(async () => (await caches.match(req)) || caches.match(OFFLINE)));
     return;
   }
+  // 화면은 CSS·JS를 /static/x.css?v=<배포 버전>으로 부른다(app/core/assets.py). 버전이 맞으면 브라우저가
+  // 1년 동안 HTTP 캐시에서 바로 준다. 끊겼을 때 그 주소가 저장본에 없으면 ?v= 없는 프리캐시 저장본을 쓴다
   if (url.pathname.startsWith('/static/') && /\.(css|js|json|html)$/.test(url.pathname)) {
     e.respondWith(caches.open(VERSION).then(cache =>
       fetch(req).then(res => { if (res.ok) cache.put(req, res.clone()); return res; })
-        .catch(async () => (await cache.match(req)) || Response.error())
+        .catch(async () => (await cache.match(req)) || (await cache.match(req, { ignoreSearch: true })) || Response.error())
     ));
     return;
   }

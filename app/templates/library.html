@@ -10,7 +10,7 @@
 {% block main %}
 {% set on_races = seg == 'races' %}
 {% set unread_rooms = rooms|selectattr('unread')|list|length %}
-<link rel="stylesheet" href="/static/racelist.css">
+<link rel="stylesheet" href="{{ static_url('racelist.css') }}">
 <div class="shelf-tabs" role="tablist" aria-label="서재 나누기">
   <a role="tab" id="shelf-tab-books" href="/library" data-seg="books" aria-controls="shelf-books" aria-selected="{{ 'false' if on_races else 'true' }}" tabindex="{{ '-1' if on_races else '0' }}">{{ icon('book') }}내 책</a>
   <a role="tab" id="shelf-tab-races" href="/library?tab=races" data-seg="races" aria-controls="shelf-races" aria-selected="{{ 'true' if on_races else 'false' }}" tabindex="{{ '0' if on_races else '-1' }}"{% if unread_rooms %} aria-label="대결, 새 메시지가 있는 방 {{ unread_rooms }}개"{% endif %}>{{ icon('flag') }}대결{% if unread_rooms %}<i class="nv-n" aria-hidden="true">{{ unread_rooms|badge_text }}</i>{% endif %}</a>

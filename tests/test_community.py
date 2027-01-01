@@ -125,10 +125,10 @@ async def test_sticky_bar_assets_and_quiet_view_transitions(api, session_factory
         for path, key in (("/community", "feed"), ("/community/together", "together")):
             html = (await a.get(path)).text
             head = html.split("</head>", 1)[0]
-            assert '<link rel="stylesheet" href="/static/community.css">' in head  # 막대 스타일은 첫 화면 전에
+            assert '<link rel="stylesheet" href="/static/community.css?v=' in head  # 막대 스타일은 첫 화면 전에
             assert "pagereveal" in head and "pageswap" in head  # 건너뛴 화면 전환을 조용히 받는다
             assert f'data-cm="{key}"' in html.split("<body", 1)[1].split(">", 1)[0]
-            assert 'src="/static/community.js"' in html and "cm-y:" in html  # 갈래마다 보던 자리
+            assert 'src="/static/community.js?v=' in html and "cm-y:" in html  # 갈래마다 보던 자리
         # 커뮤니티가 아닌 화면은 그대로
         lib = (await a.get("/library")).text
         assert "community.css" not in lib and "community.js" not in lib

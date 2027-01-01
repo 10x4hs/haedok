@@ -304,6 +304,7 @@ Postgres로 돌리려면 `docker compose up -d db`로 DB를 띄우고 `DATABASE_
 | `SENTRY_DSN` | 비어 있음 | Sentry 오류 수집(선택). 이메일 · 코드 · 비밀번호는 보내기 전에 지워요 |
 | `LOG_LEVEL` · `LOG_JSON` | `INFO` · `true` | 로그 레벨, JSON 한 줄(서버) 또는 텍스트(로컬) |
 | `CSP_REPORT_ONLY` | `false` | CSP는 요청마다 새 nonce로 강제해요. 위반을 살펴볼 때만 잠깐 `true` |
+| `CRON_SECRET` | 비어 있음 | 매일 정리 작업(`/internal/cron/purge`, `vercel.json` crons) 비밀값. Vercel Cron이 `Authorization: Bearer <값>`으로 보내요. 비우면 그 주소는 404 — 운영은 16자 이상 무작위 영숫자 |
 | `ANDROID_PACKAGE` · `ANDROID_CERT_SHA256` | 이 앱의 값 | Android TWA 서명 지문(`/.well-known/assetlinks.json`), 쉼표로 여러 개 |
 | `APP_NAME` | `haedok` | 앱 이름 |
 | `VERCEL_ENV` · `VERCEL_PROJECT_PRODUCTION_URL` · `VERCEL_URL` · `VERCEL` | Vercel이 넣어 줘요 | 직접 넣지 않아요. 메일 순서 · 실시간 기본값 · 공개 주소 · `SECRET_KEY` 확인에 써요 |

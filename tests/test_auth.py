@@ -11,6 +11,8 @@ def form(**kw):
         "email": "a@b.co",
         "password": "password123",
         "password_confirm": "password123",
+        "agree": True,
+        "age14": True,
     }
     return auth.SignupForm(**(base | kw))
 
@@ -45,7 +47,7 @@ async def test_duplicate_email_is_rejected_case_insensitively(api):
                 "nickname": "둘째",
                 "email": "DUP@example.com",
                 "password": "password123",
-                "password_confirm": "password123",
+                "password_confirm": "password123", "agree": "on", "age14": "on",
                 "csrf": token,
             },
         )
@@ -94,7 +96,7 @@ async def test_post_without_csrf_is_forbidden(api):
                 "nickname": "a",
                 "email": "x@y.z",
                 "password": "password123",
-                "password_confirm": "password123",
+                "password_confirm": "password123", "agree": "on", "age14": "on",
             },
         )
     assert r.status_code == 403

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_ui.html" import brand %}
 {% block body_class %}auth{% endblock %}
-{% block head_extra %}<link rel="stylesheet" href="/static/auth.css">{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ static_url('auth.css') }}">{% endblock %}
 {% block body %}
 <div class="auth-bg" aria-hidden="true">
   {#- 표지 벽: 실제 책 표지가 네 줄로 천천히 흐른다(auth.css). 줄마다 시작 표지를 밀어 겹치지 않게 #}
@@ -22,5 +22,5 @@
   </div>
 </main>
 <footer class="auth-foot">{% block foot %}{% endblock %}</footer>
-<script src="/static/auth.js"></script>
+<script src="{{ static_url('auth.js') }}"></script>
 {% endblock %}
